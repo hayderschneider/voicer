@@ -145,7 +145,14 @@ function dialog(title, description, content, okLabel, onOk, focus = null, extra 
     d.setButtons([
         ...extra.map(({label, action}, i) => ({label, action: () => action(buttons[i])})),
         {label: 'Cancel', action: () => d.close(), key: Clutter.KEY_Escape},
-        {label: okLabel, action: () => { d.close(); onOk(); }, default: true},
+        {label: okLabel, default: true, action: () => {
+            // With animations disabled, close() can dispose the entry and checkboxes immediately.
+            try {
+                onOk();
+            } finally {
+                d.close();
+            }
+        }},
     ]);
     buttons = d.buttonLayout.get_children().slice(0, extra.length);
     if (focus)

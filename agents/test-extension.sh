@@ -591,7 +591,7 @@ sleep 1
 check "live processing preferences save and follow settings" passed "$(cat "$O/live-preferences.txt" 2>/dev/null)"
 shot live-preferences >/dev/null
 
-errors=$(grep -Ec "JS ERROR|Exception in callback for signal: Preview" "$VOICER_AGENT_DIR/shell.log")
+errors=$(grep -Ec "JS ERROR|Exception in callback for signal: Preview|Gjs-CRITICAL.*already disposed" "$VOICER_AGENT_DIR/shell.log")
 check "no JS errors" 0 "$errors"
 agents/session.sh stop >/dev/null
 echo "$fails failure(s)"
