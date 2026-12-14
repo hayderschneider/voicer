@@ -68,9 +68,8 @@ function openFix(proxy, id, text, spoken, supportsHints) {
         }});
     }
     dialog('Fix last dictation',
-        'Edit the text below. You can update the dictionary next, and the corrected ' +
-        'version becomes your last dictation.' +
-        (spoken ? ' Use as spoken restores text removed during cleanup.' : ''),
+        'Edit the text, then paste it again to replace the original in your app. You can also save corrections to your dictionary.' +
+        (spoken ? ' “Use as spoken” restores the original transcript.' : ''),
         entry, 'Continue', () => correct(proxy, id, text, entry.get_text(), supportsHints), entry, extra);
 }
 
@@ -92,7 +91,7 @@ function correct(proxy, id, original, text, supportsHints) {
         const box = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style_class: 'vr-fix-list'});
         const choices = pairs.map(([from, to]) => {
             const row = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style_class: 'vr-fix-choice'});
-            const spelling = new CheckBox.CheckBox(`Recognition hint: ${to}`);
+            const spelling = new CheckBox.CheckBox(`Remember spelling: ${to}`);
             const replace = new CheckBox.CheckBox(`Always replace “${from}” with “${to}”`);
             spelling.checked = supportsHints;
             spelling.visible = supportsHints;
@@ -111,8 +110,9 @@ function correct(proxy, id, original, text, supportsHints) {
             hscrollbar_policy: St.PolicyType.NEVER});
         scroll.add_child(box);
         dialog('Update the dictionary?',
-            (supportsHints ? 'Recognition hints improve future transcription. ' : '') +
-            'Replacements always change matching text. Leave both unchecked to skip an item.',
+            supportsHints
+                ? 'Remember a spelling to guide recognition, or always replace matching text. Leave both unchecked to skip.'
+                : 'Selected replacements apply to all future dictations.',
             scroll, 'Save', () => {
                 const words = choices.filter(c => c.spelling.checked).map(c => c.to);
                 const replacements = choices.filter(c => c.replace.checked).map(c => [c.from, c.to]);

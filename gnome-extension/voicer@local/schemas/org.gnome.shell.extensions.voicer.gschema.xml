@@ -51,7 +51,7 @@
     </key>
     <key name="gpu" type="b">
       <default>true</default>
-      <summary>Use GPU acceleration</summary>
+      <summary>GPU acceleration (Vulkan builds only)</summary>
     </key>
     <key name="unload-minutes" type="i">
       <default>-1</default>
@@ -67,7 +67,7 @@
     <key name="max-secs" type="i">
       <range min="10" max="3600"/>
       <default>300</default>
-      <summary>Maximum recording length, in seconds</summary>
+      <summary>Recording limit in seconds, per segment when pasting during pauses</summary>
     </key>
     <key name="auto-stop-secs" type="d">
       <range min="0.5" max="30"/>
@@ -82,7 +82,7 @@
     <key name="session-end-secs" type="d">
       <range min="1" max="60"/>
       <default>8.0</default>
-      <summary>Silence that ends a paste-while-speaking session, in seconds</summary>
+      <summary>Seconds of silence before live preview or continuous dictation ends</summary>
     </key>
     <key name="processing-interval-secs" type="d">
       <range min="0" max="10"/>
@@ -101,19 +101,19 @@
     </key>
     <key name="auto-stop" type="b">
       <default>true</default>
-      <summary>Stop after silence when live modes are off</summary>
+      <summary>Automatic stop when both live modes are off</summary>
     </key>
     <key name="paste-origin" type="b">
       <default>true</default>
-      <summary>Paste into the starting window</summary>
+      <summary>Return to the original window</summary>
     </key>
     <key name="pause-media" type="b">
       <default>true</default>
-      <summary>Pause music while recording</summary>
+      <summary>Pause media while recording</summary>
     </key>
     <key name="corrections" type="b">
       <default>true</default>
-      <summary>Clean up speech</summary>
+      <summary>Clean up text</summary>
     </key>
 
     <!-- Internal -->

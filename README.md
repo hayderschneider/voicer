@@ -2,11 +2,15 @@
 
 voicer is a local dictation app for Linux with native GNOME integration. Press a shortcut, speak, and the text appears in the application you're using.
 
-I built it primarily for talking to coding agents such as Claude Code and Codex, where speaking is often easier than typing a detailed prompt. Recognition runs locally, without sending recordings to a transcription service.
+I built voicer because I find it much easier to explain a problem, describe a feature or give feedback to a coding agent by speaking than by typing.
 
-![voicer previews speech in the GNOME top bar, then inserts “Write a test for this function.” into Ghostty.](docs/assets/voicer.gif)
+I mainly use it with Claude Code and Codex, but it works anywhere you can paste text. voicer transcribes my speech locally, without sending recordings to a third-party service.
 
-*Recorded with synthetic speech and Parakeet running locally. Still images: [live preview](docs/assets/live-preview.png) and [inserted text](docs/assets/dictation.png).*
+![voicer inserts a coding prompt one sentence at a time: Retry failed payments up to three times. Use exponential backoff between attempts. Add a test to prevent duplicate charges.](docs/assets/voicer.gif)
+
+[Watch with sound](docs/assets/voicer.mp4) · [View the completed prompt](docs/assets/dictation.png)
+
+*Parakeet transcribes synthetic speech locally. The agent prompt is a demo; nothing is sent. The shortcut and waveform are video overlays.*
 
 ## Features
 
@@ -14,14 +18,14 @@ I built it primarily for talking to coding agents such as Claude Code and Codex,
 
 - **Local recognition.** Audio is transcribed on your computer with Whisper or Parakeet.
 - **Offline use.** Once a model is downloaded, voicer needs no account, subscription or API key.
-- **No recording archive.** Audio and recent transcripts stay in memory and are cleared when the service restarts. Settings and dictionary entries remain local. See [privacy and security](docs/security.md).
+- **No recording archive.** voicer keeps recent dictations and retry audio in memory, not on disk. Clipboard managers and destination apps may retain pasted text. See [privacy and security](docs/security.md).
 
 ### Dictation
 
 - **System-wide dictation.** Dictate into terminals, editors, browsers, email and messaging apps.
 - **Continuous dictation.** Paste completed phrases as you pause, or show a live draft and paste only the final text.
-- **Flexible controls.** Stop automatically, hold to talk, or stop and press Enter with one shortcut.
-- **Local models.** Choose between six Whisper and Parakeet models, with optional Vulkan acceleration and automatic language detection.
+- **Recording shortcuts.** Hold a shortcut to dictate, or double-tap while recording to stop, paste and press Enter.
+- **Local models.** Choose from six Whisper and Parakeet models, with optional Vulkan acceleration and automatic language detection.
 
 | Model | Download size | Languages |
 |---|---:|---:|
@@ -35,16 +39,20 @@ I built it primarily for talking to coding agents such as Claude Code and Codex,
 ### Cleanup and vocabulary
 
 - **Speech cleanup.** Remove fillers and false starts, handle spoken corrections, or recover the original text. Cleanup supports English and German.
-- **Personal dictionary.** Add recognition hints and automatic replacements, or create entries by correcting a dictation.
+- **Spoken corrections.** Say “scratch that” to discard the previous sentence before it’s pasted.
+- **Personal dictionary.** Add spelling hints for Whisper and automatic replacements for both engines, or create entries by correcting a dictation.
 
 ### GNOME integration
 
-- **Native controls.** Use the top-bar indicator to record, choose a microphone and monitor progress.
-- **Window-aware pasting.** Switch windows while speaking; voicer waits until you return before pasting.
-- **Recovery.** Access recent dictations, paste the latest again or retry a failed transcription.
+- **GNOME top-bar controls.** Start recording, choose a microphone and monitor progress.
+- **Window-aware pasting.** Switch windows while dictating. voicer holds new text until you return or finish recording.
+- **Automatic media pause.** Pause music and videos while recording and resume them afterwards.
+- **Clipboard preservation.** Restore previously copied text after pasting when possible.
+- **Recovery.** Recover your last three dictations or retry a failed transcription.
 - **Configurable shortcuts.** Set shortcuts for recording, sending, correcting and pasting again.
+- **Usage statistics.** Track words dictated and estimated time saved.
 
-See the [feature guide](docs/features.md) for all features, settings and edge cases.
+See the [feature guide](docs/features.md) for details and configuration options.
 
 ## Requirements
 

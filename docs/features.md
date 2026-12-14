@@ -51,7 +51,7 @@ When recording stops, the GNOME extension puts the text on the clipboard and the
 
 Whisper sometimes loops when audio trails off ("URL URL URL …"). A word or phrase repeated 6 or more times in a row is collapsed to one copy before pasting; normal repetition like "no, no, no" stays.
 
-voicer keeps the **last three dictations in memory**. "Paste last again" uses the latest one. **Recent dictations** in the menu lists all three, newest first; choosing one copies its text for manual pasting. When cleanup removed fillers or applied a spoken correction, an indented **As spoken** line below it copies the text before that cleanup (dictionary fixes stay applied), and **Fix last dictation** offers **Use as spoken**. A paste-while-speaking session counts as one dictation, updated as chunks arrive. Corrections update that same entry. Nothing is written to disk, and restarting the service clears the list. Clipboard managers may keep their own longer history.
+voicer keeps the **last three dictations in memory**. **Paste last dictation** uses the latest one. **Recent dictations** in the menu lists all three, newest first; choosing one copies its text for manual pasting. When cleanup removed fillers or applied a spoken correction, an indented **As spoken** line below it copies the text before that cleanup (dictionary fixes stay applied), and **Fix last dictation** offers **Use as spoken**. A paste-while-speaking session counts as one dictation, updated as chunks arrive. Corrections update that same entry. Nothing is written to disk, and restarting the service clears the list. Clipboard managers may keep their own longer history.
 
 ## Retry failed transcription
 
@@ -59,13 +59,13 @@ If recognition returns a processing error, voicer retains the failed audio in me
 
 One failed recording is retained at a time. Another failure during retry keeps it available. Successful recognition, cancellation, explicit discard, starting a new recording, or restarting the service discards it. "Nothing heard" and intentional cancellation do not create retry recordings. Retry is unavailable while recording, transcribing or loading a model. After recognition succeeds, a clipboard error still leaves the text in Recent dictations.
 
-## Paste into the starting window
+## Return to the original window
 
 On by default (Preferences → General → Pasting). The text goes into the window you started the recording in, even if you switched windows while speaking or transcribing. GNOME brings that window back first, which can also switch you back to its workspace; the paste waits until the switch has finished. If that window was closed in the meantime, the text is only copied ("Copied – Ctrl+V"), so it never lands in a window you didn't mean. Switch it off to paste into whatever window has focus when the text is ready.
 
-## Show live preview
+## Live preview
 
-Enable **Preferences → General → Recording → Show live preview** to see a temporary draft below the microphone. This takes precedence over live paste without changing its saved setting. Choose a mode before starting a recording. The caption doesn't take focus, and it can be seen in screen shares. Opening the menu hides it.
+Enable **Preferences → General → Recording → Live preview** to see a temporary draft below the microphone. This takes precedence over live paste without changing its saved setting. Choose a mode before starting a recording. The caption doesn't take focus, and it can be seen in screen shares. Opening the menu hides it.
 
 Both engines periodically re-recognize up to the latest 12 seconds of audio. The caption shows at most the last 150 characters and can change. Preview uses the shared processing interval (at least 0.75 s) and session-end silence timeout (8 s by default with voice detection). Hold-to-talk still waits for release. At stop the caption disappears and Voicer recognizes the whole recording, so a long recording may take longer to finish. Only the final result counts toward statistics and history. Cancel drops the draft and audio. The time limit applies to the whole recording and copies rather than pastes.
 
@@ -79,23 +79,23 @@ On by default. You don't have to stop: at every pause of about 0.6 s, voicer pas
 | **Escape twice** | stops at once, no Enter; only what wasn't pasted yet is dropped |
 | nothing | ends after 8 s without speech, no Enter (also right after the start, if you don't say anything) |
 
-Live chunks appear only while the window you started in is focused. Switch windows or workspaces and recognition continues, with new text held in memory and your clipboard left alone. While text is held, the top bar adds "· waiting" to the recording time and the menu says why. Returning yourself inserts the pending text once. When the recording ends, the remaining text is delivered using **Paste into the starting window**; with that setting on, this is the point when Voicer can bring you back. Double-tapping to stop inserts all remaining text before pressing Enter. Closing the original window leaves the remainder on the clipboard for recovery.
+Live chunks appear only while the window you started in is focused. Switch windows or workspaces and recognition continues, with new text held in memory and your clipboard left alone. While text is held, the top bar adds "· waiting" to the recording time and the menu says why. Returning yourself inserts the pending text once. When the recording ends, the remaining text is delivered using **Return to the original window**; with that setting on, this is the point when Voicer can bring you back. Double-tapping to stop inserts all remaining text before pressing Enter. Closing the original window leaves the remainder on the clipboard for recovery.
 
-**Preferences → General → Recording → Paste during pauses** contains the pause and session-end settings and **Update interval** (default 1.5 s). This is the minimum time between recognizing completed chunks. Closely spaced pauses can be combined into one larger chunk; speech is never cut in the middle of a word to meet the interval. Zero normally processes every completed pause. If two successive updates take longer than the new audio they cover, Voicer temporarily spaces updates farther apart (up to 30 seconds). This applies to previews too. The extra delay halves with each update that keeps up. Shorter intervals can produce more frequent text and use more computation. Only one recognition job runs at once, and stopping always processes the remainder without waiting for the interval. Stop and cancel remain responsive while recognition runs.
+**Preferences → General → Recording → Paste during pauses** contains the pause and session-end settings and **Processing interval** (default 1.5 s). This is the minimum time between recognizing completed chunks. Closely spaced pauses can be combined into one larger chunk; speech is never cut in the middle of a word to meet the interval. Zero normally processes every completed pause. If two successive updates take longer than the new audio they cover, Voicer temporarily spaces updates farther apart (up to 30 seconds). This applies to previews too. The extra delay halves with each update that keeps up. Shorter intervals can produce more frequent text and use more computation. Only one recognition job runs at once, and stopping always processes the remainder without waiting for the interval. Stop and cancel remain responsive while recognition runs.
 
 Only complete chunks are pasted. Recognition keeps the entire recorded chunk, including its trailing silence; speculative prefix results and silence trimming are not used. Pasted text is never revised by simulated deletion or replacement. Timing logs contain job counts, recognition time, final waiting time and delivery time, without recordings or transcripts.
 
-With Whisper, the first chunk sets the language for the session. Chunks of 3 s or more get their language detected again; shorter ones keep the session language. Whisper receives the previous text as context. Parakeet automatically recognizes its supported languages on each chunk and does not use context prompts. Both engines track your loudness: speech clearly quieter than yours, like someone across the room, isn't pasted and doesn't keep the session going (works best with a close microphone). Your clipboard is saved once at the start and put back after every chunk. "Paste last again" and "Fix last dictation" use the whole session; a correction made with "Fix last dictation" while a session is still running is kept, and later chunks are added after it.
+With Whisper, the first chunk sets the language for the session. Chunks of 3 s or more get their language detected again; shorter ones keep the session language. Whisper receives the previous text as context. Parakeet automatically recognizes its supported languages on each chunk and does not use context prompts. Both engines track your loudness: speech clearly quieter than yours, like someone across the room, isn't pasted and doesn't keep the session going (works best with a close microphone). Your clipboard is saved once at the start and put back after every chunk. **Paste last dictation** and "Fix last dictation" use the whole session; a correction made with "Fix last dictation" while a session is still running is kept, and later chunks are added after it.
 
 Switch it off for the classic behaviour: one recording, one paste, with auto-stop. The switch needs the Silero VAD model; without it, voicer works the classic way.
 
-## Auto-stop
+## Automatic stop
 
-With both live preview and Paste during pauses off: once you have started speaking, 2 s of silence ends the recording and pastes the text. Silero VAD detects the silence, so background noise doesn't keep it running. Silence before you start speaking never stops a recording.
+Turn off **Live preview** and **Paste during pauses** to use **Automatic stop**. By default, voicer stops and pastes after two seconds of silence. The timer only starts once you speak.
 
-## Time limit
+## Recording limit
 
-Applies in both modes: the longest recording (counted from the last pause with Paste during pauses), 300 s by default. At the limit the recording stops and the text is only copied, never pasted.
+The default limit is 300 seconds. With **Paste during pauses**, the timer resets when voicer starts transcribing each completed segment. Otherwise, the limit applies to the whole recording. At the limit, voicer stops and copies the remaining text instead of pasting it.
 
 ## Languages
 
@@ -105,7 +105,7 @@ Choose **Language: English / German / Auto** in the Voicer menu or **Preferences
 
 ## Spoken corrections
 
-With **Clean up speech** enabled, the same cleanup pipeline runs after Whisper or Parakeet, before dictionary replacements and pasting. It removes hesitation fillers such as English "um" and "uh" and German "äh" and "ähm", including elongated spellings such as "ummmmm" and "ähhhmmm". Quoted text, code in backticks and uppercase acronyms are preserved by filler and repetition cleanup. Words misrecognized as ordinary words (for example, "arms") cannot safely be removed by these rules.
+With **Clean up text** enabled, the same cleanup pipeline runs after Whisper or Parakeet, before dictionary replacements and pasting. It removes hesitation fillers such as English "um" and "uh" and German "äh" and "ähm", including elongated spellings such as "ummmmm" and "ähhhmmm". Quoted text, code in backticks and uppercase acronyms are preserved by filler and repetition cleanup. Words misrecognized as ordinary words (for example, "arms") cannot safely be removed by these rules.
 
 **Preferences → Recognition → Cleanup language** is independent of recognition language and works with either model. **Auto** (the default) uses the language reported by the recognizer. Native Parakeet supplies no language label, so Auto removes ambiguous "um" only when the chunk has at least two distinct English markers and no German markers; "um" before a number or a mid-sentence capitalized word is also kept. Short or mixed dictations can retain "um". Choose **English** for English dictation to remove it even in "Um, let's start." Choose **German** to preserve the preposition "um" while removing "äh" and "ähm". The cleanup language applies to the next recording, remains selected when switching models, and does not restrict Parakeet's automatic recognition.
 
@@ -122,17 +122,17 @@ Cloud Code => Claude Code     # replace it: whole words, any case, after every d
 Sophie                        # just a word to know: helps Whisper spell it
 ```
 
-**Fix last dictation…** (menu, or your shortcut from Preferences → Hotkeys) shows the last dictation and lets you correct it. The corrected text becomes the "paste again" text, so you can select the original dictated passage in your app and press Ctrl+Super+V. Existing text in the app is not automatically changed. If a newer dictation or another chunk arrives while the dialog is open, voicer asks you to reopen it rather than overwrite newer text.
+**Fix last dictation…** (menu, or your shortcut from Preferences → Hotkeys) shows the last dictation and lets you correct it. The corrected text becomes the text used by **Paste last dictation**, so you can select the original dictated passage in your app and press Ctrl+Super+V. Existing text in the app is not automatically changed. If a newer dictation or another chunk arrives while the dialog is open, voicer asks you to reopen it rather than overwrite newer text.
 
-For each suggested word or phrase (up to three words each side), choose **Remember spelling** (the default), **Always replace**, or leave both unchecked. A spelling hint such as `Claude` helps recognition without forcing legitimate "cloud" references to change. A replacement such as `Cloud Code => Claude Code` always changes the matching phrase. Only the choices you explicitly save go into the dictionary; cancelling the dictionary review leaves the corrected transcript available for re-paste.
+With Whisper, **Remember spelling** is selected by default. A hint like `Claude` helps recognition without changing every mention of “cloud”. **Always replace** changes every matching phrase, for example `Cloud Code => Claude Code`. Leave both unchecked to skip a suggestion. Choose **Save** to update the dictionary. Cancelling leaves the corrected transcript available to paste.
 
 Every replacement target and word to know is also passed to Whisper as a spelling hint (after the vocabulary hint in Preferences), so it gets them right more often in the first place. Saved changes apply to the next dictation, no restart needed.
 
-Parakeet does not support spelling/vocabulary hints. When Parakeet is loaded, the
-correction dialog offers replacements, which work with either engine. Existing
-spelling hints are retained for switching back to Whisper.
+Parakeet has no spelling hints. Its dialog offers only **Always replace**, selected by default.
+Uncheck any replacements you don’t want. Saved replacements work with both engines.
+Your spelling hints are still available when you switch back to Whisper.
 
-## Pause music while recording
+## Pause media while recording
 
 On by default (Preferences → General → Recording). When a recording starts, every media player that is playing (Spotify, a video in the browser, a podcast app; anything that speaks MPRIS) is paused, and exactly those are resumed when it ends, however it ends. A player you had paused yourself stays paused. With Paste during pauses, the music stays paused for the whole session.
 

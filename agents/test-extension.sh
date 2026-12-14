@@ -492,7 +492,7 @@ app.connect('activate', () => {
             for (let child = w.get_first_child(); child; child = child.get_next_sibling()) walk(child);
         };
         walk(page);
-        const interval = rows.find(row => row.title === 'Update interval');
+        const interval = rows.find(row => row.title === 'Processing interval');
         if (interval?.value !== 1.5) throw new Error('Live processing interval default');
         interval.value = 0;
         if (settings.get_double('processing-interval-secs') !== 0) throw new Error('Disable early updates');
@@ -512,11 +512,11 @@ app.connect('activate', () => {
         for (let child = widget.get_first_child(); child; child = child.get_next_sibling()) walk(child);
     };
     walk(page);
-    const language = rows.find(row => row.title === 'Recognition language');
+    const language = rows.find(row => row.title === 'Language');
     const auto = rows.find(row => row.title === 'Languages to detect');
     const assert = (condition, message) => { if (!condition) throw new Error(message); };
     const cleanup = rows.find(row => row.title === 'Cleanup language');
-    const corrections = rows.find(row => row.title === 'Clean up speech');
+    const corrections = rows.find(row => row.title === 'Clean up text');
     assert(cleanup.selected === 0 && cleanup.sensitive, 'Cleanup defaults to Auto');
     cleanup.selected = 1;
     assert(settings.get_string('cleanup-language') === 'en', 'English cleanup choice saved');
@@ -534,7 +534,7 @@ app.connect('activate', () => {
     settings.set_string('language-mode', 'en');
     assert(language.selected === 0 && !auto.sensitive, 'External change updates preferences');
     const model = rows.find(row => row.title === 'Model');
-    const vocabulary = rows.find(row => row.title.includes('vocabulary hints'));
+    const vocabulary = rows.find(row => row.title === 'Vocabulary hints');
     model.selected = 2;
     assert(settings.get_string('model') === 'parakeet-v3-q8', 'Parakeet selectable in the model picker');
     assert(language.selected === 2 && !language.sensitive && !auto.sensitive && !vocabulary.sensitive,

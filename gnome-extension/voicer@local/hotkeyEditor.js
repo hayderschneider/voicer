@@ -13,8 +13,8 @@ import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
 const ACTIONS = [
-    ['hotkey-toggle', 'Start or stop recording', 'Double-tap when stopping to press Enter.'],
-    ['hotkey-hold', 'Hold to talk', 'Hold to record; release to paste.'],
+    ['hotkey-toggle', 'Start or stop recording', 'Press again within 0.6 seconds of stopping to send (Enter).'],
+    ['hotkey-hold', 'Hold to talk', 'Hold to record and release to paste. Pauses won’t stop recording.'],
     ['hotkey-send', 'Stop and send', 'Stop, paste and press Enter.'],
     ['hotkey-repaste', 'Paste last dictation', ''],
     ['hotkey-fix', 'Fix last dictation', 'Correct the text and optionally update the dictionary.'],
@@ -238,7 +238,7 @@ function capture(window, actionName) {
             const strong = mods & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK |
                 Gdk.ModifierType.SUPER_MASK);
             if (!strong && !isSpecial(key) && !BARE_OK.test(name)) {
-                status.label = 'Plain typing keys need Ctrl, Alt or Super.';
+                status.label = 'Add Ctrl, Alt or Super to use this key.';
                 return Gdk.EVENT_STOP;
             }
             result = accelName(key, mods);
