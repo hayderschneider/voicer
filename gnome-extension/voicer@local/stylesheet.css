@@ -1,0 +1,55 @@
+/* Recording: the red pill of GNOME's own screen-recording indicator, built the same way: the
+   colour is an inset box-shadow (as for every panel button), so hover and an open menu only
+   change that one property. A background-color would add a second layer with a different
+   shape (it reaches under the 3px border). */
+#panel .panel-button.vr-recording {
+  box-shadow: inset 0 0 0 100px #c01c28;
+  color: #fafafb;
+  /* No crossfade: St fades between two snapshots, and on a saturated pill that passes through
+     half brightness (measured: red 192 -> 96 -> 192 on hover-out), a visible flash. The hover
+     shades are close, so an instant switch looks calm. */
+  transition-duration: 0ms;
+}
+#panel .panel-button.vr-recording:focus,
+#panel .panel-button.vr-recording:hover { box-shadow: inset 0 0 0 100px #d61f2d; }
+#panel .panel-button.vr-recording:active,
+#panel .panel-button.vr-recording:checked { box-shadow: inset 0 0 0 100px #e02a37; }
+#panel .panel-button.vr-recording:active:hover,
+#panel .panel-button.vr-recording:checked:hover { box-shadow: inset 0 0 0 100px #e13340; }
+.vr-recording .vr-icon, .vr-recording .vr-label { color: #fafafb; }
+
+/* Waveform: fixed 4 x 2px bars + 2px gaps = 14px wide; only heights change. */
+.vr-wave { spacing: 2px; margin-left: 5px; width: 14px; height: 16px; }
+.vr-bar { width: 2px; border-radius: 1px; background-color: #ffffff; }
+
+/* Tabular digits keep the timer width constant. */
+.vr-label { padding-left: 5px; font-feature-settings: "tnum"; }
+
+.vr-transcribing .vr-icon, .vr-transcribing .vr-label { color: #f5b041; }
+.vr-transcribing .vr-bar { background-color: #f5b041; }
+.vr-done .vr-icon, .vr-done .vr-label { color: #4cd07d; }
+.vr-error .vr-icon { color: #ff8c42; }
+.vr-offline .vr-icon, .vr-loading .vr-icon { color: rgba(255, 255, 255, 0.5); }
+
+/* A passive, temporary caption beneath the recording pill. */
+.vr-preview {
+  background-color: rgba(32, 32, 36, 0.96);
+  color: #fafafb;
+  padding: 12px 16px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.28);
+}
+
+/* Menu: the start/stop action stands out as the main action. */
+.vr-primary { font-weight: bold; }
+/* Hotkeys in the menu: right-aligned and dimmed, like GNOME's app menus; works in light and
+   dark styles since it follows the menu's own text colour. */
+.vr-accel { font-weight: normal; padding-left: 24px; color: inherit; }
+
+/* Fix last dictation */
+.vr-fix-entry { width: 28em; min-height: 6em; margin-top: 12px; }
+.vr-fix-list { spacing: 8px; margin-top: 12px; }
+.vr-fix-choice { spacing: 4px; }
+.vr-fix-scroll { max-height: 22em; width: 30em; }
+.vr-spoken { margin-left: 16px; color: rgba(255, 255, 255, 0.6); font-size: 0.9em; }
+.vr-dim { color: rgba(255, 255, 255, 0.55); font-size: 0.9em; }

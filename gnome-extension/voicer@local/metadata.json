@@ -1,0 +1,8 @@
+{
+  "uuid": "voicer@local",
+  "name": "Voicer",
+  "description": "Top-bar indicator, hotkeys and pasting for the local voicer dictation service. Uses the clipboard: dictated text is pasted through it, and the previous clipboard text is put back.",
+  "shell-version": ["51"],
+  "settings-schema": "org.gnome.shell.extensions.voicer",
+  "version": 2
+}

@@ -1,0 +1,31 @@
+# Build and test output
+/target/
+/gnome-extension/voicer@local/schemas/gschemas.compiled
+__pycache__/
+*.py[cod]
+*.log
+
+# Local development tools and private notes
+/.agents/
+/.codex/
+/.impeccable/
+/.ecc/
+/.claude/
+/IDEAS.md
+/NEXT.md
+/docs/plans/
+/docs/reviews/
+/docs/specs/
+.env
+.env.*
+!.env.example
+
+# Generated benchmark data, audio and model weights
+/benchmarks/**/results/
+/benchmarks/**/corpus/
+/benchmarks/**/replay-corpus/
+/benchmarks/**/models/
+*.wav
+*.gguf
+*.ggml
+ggml-*.bin

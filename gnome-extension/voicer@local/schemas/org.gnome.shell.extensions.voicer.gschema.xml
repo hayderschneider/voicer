@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <!-- All voicer settings. The extension pushes them to the voicer service (Configure) on
+       connect and on every change; the service keeps no settings of its own. -->
+  <schema id="org.gnome.shell.extensions.voicer" path="/org/gnome/shell/extensions/voicer/">
+
+    <!-- Hotkeys. None preset: pick keys that don't clash (preferences, or setup.sh). -->
+    <key name="hotkey-toggle" type="as">
+      <default>[]</default>
+      <summary>Start and stop dictation</summary>
+    </key>
+    <key name="hotkey-hold" type="as">
+      <default>[]</default>
+      <summary>Hold to talk, release to paste</summary>
+    </key>
+    <key name="hotkey-send" type="as">
+      <default>[]</default>
+      <summary>Stop dictation and press Enter</summary>
+    </key>
+    <key name="hotkey-repaste" type="as">
+      <default>[]</default>
+      <summary>Paste the last dictation again</summary>
+    </key>
+    <key name="hotkey-fix" type="as">
+      <default>[]</default>
+      <summary>Fix the last dictation and review dictionary suggestions</summary>
+    </key>
+
+    <!-- Recognition -->
+    <key name="model" type="s">
+      <default>'large-v3-turbo-q5_0'</default>
+      <summary>Recognition model (Whisper or Parakeet)</summary>
+    </key>
+    <key name="languages" type="as">
+      <default>['de', 'en']</default>
+      <summary>Languages to detect between; empty = any</summary>
+    </key>
+    <key name="language-mode" type="s">
+      <choices><choice value="en"/><choice value="de"/><choice value="auto"/></choices>
+      <default>'en'</default>
+      <summary>Recognition language: English, German or Auto</summary>
+    </key>
+    <key name="prompt" type="s">
+      <default>''</default>
+      <summary>Vocabulary hint: names, product terms</summary>
+    </key>
+    <key name="cleanup-language" type="s">
+      <choices><choice value="auto"/><choice value="en"/><choice value="de"/></choices>
+      <default>'auto'</default>
+      <summary>Text cleanup language, independent of the recognition model</summary>
+    </key>
+    <key name="gpu" type="b">
+      <default>true</default>
+      <summary>Use the GPU (Vulkan builds)</summary>
+    </key>
+    <key name="unload-minutes" type="i">
+      <default>-1</default>
+      <summary>Idle minutes before unloading the model (-1 never, 0 immediately)</summary>
+    </key>
+    <key name="threads" type="i">
+      <range min="1" max="64"/>
+      <default>8</default>
+      <summary>CPU threads</summary>
+    </key>
+
+    <!-- Timing -->
+    <key name="max-secs" type="i">
+      <range min="10" max="3600"/>
+      <default>300</default>
+      <summary>Time limit per recording, in seconds</summary>
+    </key>
+    <key name="auto-stop-secs" type="d">
+      <range min="0.5" max="30"/>
+      <default>2.0</default>
+      <summary>Silence that stops a recording, in seconds</summary>
+    </key>
+    <key name="chunk-pause-secs" type="d">
+      <range min="0.3" max="5"/>
+      <default>0.6</default>
+      <summary>Seconds of silence that end a chunk and paste what was said so far</summary>
+    </key>
+    <key name="session-end-secs" type="d">
+      <range min="1" max="60"/>
+      <default>8.0</default>
+      <summary>Silence that ends a paste-while-speaking session, in seconds</summary>
+    </key>
+    <key name="processing-interval-secs" type="d">
+      <range min="0" max="10"/>
+      <default>1.5</default>
+      <summary>Minimum seconds between live chunk updates; zero processes every pause</summary>
+    </key>
+
+    <!-- Menu switches -->
+    <key name="live-preview" type="b">
+      <default>false</default>
+      <summary>Show a provisional transcript and paste only when recording stops</summary>
+    </key>
+    <key name="paste-while-speaking" type="b">
+      <default>true</default>
+      <summary>Paste while I speak</summary>
+    </key>
+    <key name="auto-stop" type="b">
+      <default>true</default>
+      <summary>Stop after silence (when paste while I speak is off)</summary>
+    </key>
+    <key name="paste-origin" type="b">
+      <default>true</default>
+      <summary>Return to the original window</summary>
+    </key>
+    <key name="pause-media" type="b">
+      <default>true</default>
+      <summary>Pause music while recording</summary>
+    </key>
+    <key name="corrections" type="b">
+      <default>true</default>
+      <summary>Remove fillers and fix spoken corrections</summary>
+    </key>
+
+    <!-- Internal -->
+    <key name="imported" type="b">
+      <default>false</default>
+      <summary>Settings were copied from the voicer service once (old config.toml)</summary>
+    </key>
+  </schema>
+</schemalist>

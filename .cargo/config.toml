@@ -1,0 +1,3 @@
+# Every build is tuned for this machine's CPU (voicer is built where it runs).
+[build]
+rustflags = ["-C", "target-cpu=native"]

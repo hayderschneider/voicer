@@ -1,0 +1,28 @@
+[package]
+name = "voicer"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "Local voice dictation with a GNOME top-bar indicator (whisper.cpp)"
+
+[dependencies]
+cpal = "0.18.2"
+dirs = "7.0.0"
+serde = { version = "1.0.229", features = ["derive"] }
+signal-hook = "0.4.6"
+libc = "0.2"
+tempfile = "3.27.0"
+toml = "1.2.1"
+whisper-rs = "0.16.0"
+zbus = "5.19.0"
+
+[features]
+# GPU through Vulkan by default (~1 s per dictation instead of 15-30 s); CPU only:
+# cargo build --release --no-default-features
+default = ["vulkan"]
+vulkan = ["whisper-rs/vulkan"]
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
