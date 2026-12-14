@@ -8,6 +8,10 @@ I also wanted speech recognition to run locally, without sending recordings of m
 
 I mainly use voicer with Claude Code, Codex and other coding agents, but it works just as well for writing emails, documents and messages.
 
+![voicer previews speech in the GNOME top bar, then inserts “Write a test for this function.” into Ghostty.](docs/assets/voicer.gif)
+
+*Recorded with synthetic speech and Parakeet running locally. Still images: [live preview](docs/assets/live-preview.png) and [inserted text](docs/assets/dictation.png).*
+
 ## Features
 
 ### Privacy and offline use
@@ -71,6 +75,16 @@ Text cleanup supports English and German. It uses local rules without an additio
 - **Usage statistics.** Track words dictated, daily activity and estimated time saved compared with typing.
 
 See the [feature guide](docs/features.md) for details and configuration options.
+
+## Screenshots
+
+### GNOME top bar
+
+![The voicer menu with the Super+R recording shortcut, microphone selection and recent dictations.](docs/assets/indicator.png)
+
+### Recording preferences
+
+![Recording settings for live preview, pasting during pauses and stopping after silence.](docs/assets/preferences.png)
 
 ## Requirements
 
