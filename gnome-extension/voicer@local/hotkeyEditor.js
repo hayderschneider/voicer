@@ -13,11 +13,11 @@ import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
 const ACTIONS = [
-    ['hotkey-toggle', 'Start and stop', 'Tap again within 0.6 s after stopping to press Enter'],
-    ['hotkey-hold', 'Hold to talk', 'Hold to record, release to paste. Pauses won’t stop recording.'],
-    ['hotkey-send', 'Stop and send', 'Stops, pastes and presses Enter; usually Shift + the start key'],
-    ['hotkey-repaste', 'Paste last dictation again', ''],
-    ['hotkey-fix', 'Fix last dictation', 'Correct the text and choose what the dictionary remembers'],
+    ['hotkey-toggle', 'Start or stop recording', 'Double-tap when stopping to press Enter.'],
+    ['hotkey-hold', 'Hold to talk', 'Hold to record; release to paste.'],
+    ['hotkey-send', 'Stop and send', 'Stop, paste and press Enter.'],
+    ['hotkey-repaste', 'Paste last dictation', ''],
+    ['hotkey-fix', 'Fix last dictation', 'Correct the text and optionally update the dictionary.'],
 ];
 const KEYBINDINGS_DIRS = ['/usr/share/gnome-control-center/keybindings'];
 const CUSTOM = 'org.gnome.settings-daemon.plugins.media-keys';
@@ -208,7 +208,7 @@ function clashes(settings, accel, ownKey) {
 function capture(window, actionName) {
     return new Promise(resolve => {
         const hint = new Gtk.Label({
-            label: 'Press the key combination.\nEsc cancels.',
+            label: 'Press a shortcut.\nEsc cancels.',
             justify: Gtk.Justification.CENTER, css_classes: ['dim-label'],
         });
         const status = new Gtk.Label({css_classes: ['error'], wrap: true, justify: Gtk.Justification.CENTER});
@@ -238,8 +238,7 @@ function capture(window, actionName) {
             const strong = mods & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK |
                 Gdk.ModifierType.SUPER_MASK);
             if (!strong && !isSpecial(key) && !BARE_OK.test(name)) {
-                status.label = `${label(accelName(key, mods))} would get in the way of ` +
-                    'typing. Add Ctrl, Alt or Super.';
+                status.label = 'Plain typing keys need Ctrl, Alt or Super.';
                 return Gdk.EVENT_STOP;
             }
             result = accelName(key, mods);
@@ -264,7 +263,7 @@ function confirmTakeOver(window, accel, others) {
         const names = others.map(o => `“${o.name}”`).join(', ');
         const dialog = new Adw.AlertDialog({
             heading: `${label(accel)} is already in use`,
-            body: `It's used for ${names}. Use it for voicer instead? ${others.length > 1 ? 'They lose' : 'That loses'} this key.`,
+            body: `${names} ${others.length > 1 ? 'use' : 'uses'} this shortcut. Assign it to voicer instead?`,
         });
         dialog.add_response('cancel', 'Cancel');
         dialog.add_response('replace', 'Replace');
@@ -280,10 +279,9 @@ export function hotkeysPage(settings, window) {
     const group = new Adw.PreferencesGroup({
         title: 'Hotkeys',
         description: GLib.markup_escape_text(known
-            ? 'Clashes with GNOME shortcuts and your custom shortcuts are shown when you add a key. ' +
-              'Shortcuts of other extensions and inside apps can\'t be checked. The first time, ' +
-              'GNOME asks whether this window may catch keys that are already shortcuts.'
-            : 'GNOME\'s shortcut list wasn\'t found, so clashes can\'t be checked here.', -1),
+            ? 'Conflicts with GNOME and custom shortcuts are shown when you add a key. ' +
+              'App and extension shortcuts cannot be checked.'
+            : 'GNOME shortcuts could not be loaded, so conflicts cannot be checked.', -1),
     });
     page.add(group);
 

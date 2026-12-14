@@ -1,12 +1,8 @@
 # voicer
 
-voicer is a local speech-to-text application for Linux with native GNOME integration. Press a keyboard shortcut, speak, and voicer inserts the text directly into the application you're using.
+voicer is a local dictation app for Linux with native GNOME integration. Press a shortcut, speak, and the text appears in the application you're using.
 
-I wanted to build something with AI coding agents that I'd actually use every day. One thing I was missing on Linux was a good dictation tool, particularly for talking to the agents themselves. I find it much easier to explain a problem, describe a feature or give detailed feedback by speaking rather than typing.
-
-I also wanted speech recognition to run locally, without sending recordings of my voice to a third-party transcription service.
-
-I mainly use voicer with Claude Code, Codex and other coding agents, but it works just as well for writing emails, documents and messages.
+I built it primarily for talking to coding agents such as Claude Code and Codex, where speaking is often easier than typing a detailed prompt. Recognition runs locally, without sending recordings to a transcription service.
 
 ![voicer previews speech in the GNOME top bar, then inserts “Write a test for this function.” into Ghostty.](docs/assets/voicer.gif)
 
@@ -14,24 +10,18 @@ I mainly use voicer with Claude Code, Codex and other coding agents, but it work
 
 ## Features
 
-### Privacy and offline use
+### Local and private
 
-- **Local speech recognition.** Your computer processes the audio and transcribes your speech. The application you dictate into handles the inserted text according to its own privacy settings.
-- **Offline use.** Once you've downloaded a model, you can dictate without an internet connection, account, subscription or API key.
-- **No recording archive.** voicer keeps recent transcripts and audio for retries in memory and doesn’t save a recording history. Settings, vocabulary and usage statistics are stored locally. Pasting uses the clipboard and primary selection. Text can remain there or in a clipboard manager’s history. See [privacy and security](docs/security.md).
+- **Local recognition.** Audio is transcribed on your computer with Whisper or Parakeet.
+- **Offline use.** Once a model is downloaded, voicer needs no account, subscription or API key.
+- **No recording archive.** Audio and recent transcripts stay in memory and are cleared when the service restarts. Settings and dictionary entries remain local. See [privacy and security](docs/security.md).
 
 ### Dictation
 
-- **System-wide dictation.** Dictate directly into terminals, code editors, browsers, email clients and messaging apps.
-- **Continuous dictation.** Text appears as you pause between sentences. You can dictate a long prompt without repeatedly starting and stopping the recording.
-- **Live preview.** Follow a changing draft below the microphone in the top bar. Only the final text is inserted when you finish.
-- **Automatic stop.** Voice activity detection lets voicer stop recording after a period of silence. You can adjust pause detection, silence thresholds and recording limits.
-- **Dictate and send.** Double-tap your shortcut to finish dictating and press Enter. Particularly handy for sending prompts to coding agents.
-- **Hold to talk.** Hold down a shortcut to record and release it to insert the text.
-
-### Speech recognition models
-
-Choose from six local models based on OpenAI's Whisper and NVIDIA's Parakeet v3.
+- **System-wide dictation.** Dictate into terminals, editors, browsers, email and messaging apps.
+- **Continuous dictation.** Paste completed phrases as you pause, or show a live draft and paste only the final text.
+- **Flexible controls.** Stop automatically, hold to talk, or stop and press Enter with one shortcut.
+- **Local models.** Choose between six Whisper and Parakeet models, with optional Vulkan acceleration and automatic language detection.
 
 | Model | Download size | Languages |
 |---|---:|---:|
@@ -42,49 +32,19 @@ Choose from six local models based on OpenAI's Whisper and NVIDIA's Parakeet v3.
 | Whisper Base | 148 MB | 100 |
 | NVIDIA Parakeet v3 (Q8) | 740 MB | 25 |
 
-- **GPU acceleration.** Use Vulkan on compatible AMD, Intel and NVIDIA graphics cards, or run on CPU alone.
-- **Automatic language detection.** Dictate in different languages without switching settings. With Whisper, you can limit detection to the languages you regularly use.
-- **Built-in model management.** Download, switch and remove models in Preferences. Downloads run in the background without interrupting dictation.
-- **Memory management.** Keep models loaded for faster recognition or unload them automatically after a period of inactivity.
+### Cleanup and vocabulary
 
-### Text cleanup and spoken corrections
+- **Speech cleanup.** Remove fillers and false starts, handle spoken corrections, or recover the original text. Cleanup supports English and German.
+- **Personal dictionary.** Add recognition hints and automatic replacements, or create entries by correcting a dictation.
 
-- **Spoken corrections.** Correct yourself mid-sentence with phrases like *sorry*, *I mean* or *no*. Say *scratch that* to withdraw the preceding sentence before it's inserted.
-- **Filler word removal.** Remove hesitation sounds such as *um*, *uh*, *äh* and *ähm*.
-- **False start removal.** Clean up repeated words and unfinished sentence starts while preserving common forms of intentional repetition.
-- **Recognition error filtering.** Suppress repetitive transcription loops and common phrases incorrectly generated during silence.
-- **Original transcript recovery.** Retrieve the transcription before automatic cleanup if you prefer the original wording.
+### GNOME integration
 
-Text cleanup supports English and German. It uses local rules without an additional language model and can be disabled in Preferences.
+- **Native controls.** Use the top-bar indicator to record, choose a microphone and monitor progress.
+- **Window-aware pasting.** Switch windows while speaking; voicer waits until you return before pasting.
+- **Recovery.** Access recent dictations, paste the latest again or retry a failed transcription.
+- **Configurable shortcuts.** Set shortcuts for recording, sending, correcting and pasting again.
 
-### Personal dictionary
-
-- **Custom vocabulary.** Give Whisper spelling hints for names, technical terms, libraries, frameworks and project-specific vocabulary.
-- **Automatic replacements.** Define words and phrases that should always be corrected. Replacements work with both Whisper and Parakeet.
-- **Dictionary suggestions.** Edit your last transcription and voicer suggests dictionary entries based on your corrections. You decide which ones to save.
-- **Plain-text dictionary.** Edit vocabulary and replacement rules directly in a text file. Changes apply to the next dictation.
-
-### Desktop integration and recovery
-
-- **Native GNOME integration.** Control voicer from the top bar, switch microphones, monitor audio levels and see when voicer is recording or transcribing.
-- **Window-aware pasting.** Switch windows or workspaces while dictating. voicer holds new text until you return to the original window or finish speaking.
-- **Custom keyboard shortcuts.** Configure shortcuts for recording, sending, correcting and pasting again. voicer checks for conflicts with known GNOME and voicer shortcuts.
-- **Automatic media pause.** Pause music, videos and podcasts in compatible players while recording and resume playback when you're done.
-- **Clipboard preservation.** voicer restores previously copied text after pasting a dictation. This doesn't apply to images or files.
-- **Dictation recovery.** Access your last three dictations, paste the latest one again or retry a failed transcription without repeating yourself.
-- **Usage statistics.** Track words dictated, daily activity and estimated time saved compared with typing.
-
-See the [feature guide](docs/features.md) for details and configuration options.
-
-## Screenshots
-
-### GNOME top bar
-
-![The voicer menu with the Super+R recording shortcut, microphone selection and recent dictations.](docs/assets/indicator.png)
-
-### Recording preferences
-
-![Recording settings for live preview, pasting during pauses and stopping after silence.](docs/assets/preferences.png)
+See the [feature guide](docs/features.md) for all features, settings and edge cases.
 
 ## Requirements
 
@@ -116,7 +76,7 @@ For a CPU-only build, run this **instead**:
 ./setup.sh --cpu
 ```
 
-Run the [installer](setup.sh) as your desktop user. It requests `sudo` for system packages and, on older installations, removal of a legacy voicer udev rule. It builds voicer and both recognition backends from source, downloads the default Whisper model and sets up the GNOME extension, keyboard shortcuts and a systemd user service that starts at login.
+Run the [installer](setup.sh) as your desktop user. It builds voicer, downloads the default model, installs the GNOME extension and creates a systemd user service. It may request `sudo` to install system packages.
 
 **Log out and back in** to activate the GNOME extension.
 
@@ -126,7 +86,7 @@ Run the [installer](setup.sh) as your desktop user. It requests `sudo` for syste
 2. Place your cursor in a text field or terminal.
 3. Press **Super+R** and start speaking. Super is usually the Windows logo key.
 
-By default, text appears as you pause between sentences. Recording ends after eight seconds of silence. Press **Super+R** again to finish immediately.
+By default, voicer pastes completed phrases as you pause and stops after eight seconds of silence. Press **Super+R** again to stop immediately.
 
 ### Keyboard shortcuts
 
@@ -134,9 +94,9 @@ By default, text appears as you pause between sentences. Recording ends after ei
 |---|---|
 | Start or stop dictation | `Super+R` |
 | Stop, paste and press Enter | `Shift+Super+R` or double-tap `Super+R` while recording |
-| Paste the last dictation again | `Ctrl+Super+V` |
+| Paste the last dictation | `Ctrl+Super+V` |
 | Hold to talk | Assign in Preferences |
-| Correct the last dictation | Assign in Preferences |
+| Fix the last dictation | Assign in Preferences |
 | Cancel | Press `Esc` twice. Text already pasted stays in place. |
 
 These defaults apply to new installations. Updates keep existing shortcuts. To change them, open **Preferences → Hotkeys** from the microphone menu.
@@ -148,6 +108,16 @@ These defaults apply to new installations. Updates keep existing shortcuts. To c
 | General | Recording behavior, pasting, media playback and statistics |
 | Recognition | Models, languages, vocabulary and text cleanup |
 | Hotkeys | Keyboard shortcuts |
+
+## Screenshots
+
+### GNOME top bar
+
+![The voicer menu with the Super+R recording shortcut, microphone selection and recent dictations.](docs/assets/indicator.png)
+
+### Recording preferences
+
+![Recording settings for live preview, pasting during pauses and stopping after silence.](docs/assets/preferences.png)
 
 ## Uninstallation
 
@@ -173,11 +143,9 @@ Log out and back in to remove the top-bar indicator. Both options leave system p
 
 ## Contributing
 
-Contributions are welcome. If you find a bug, have a feature suggestion or want to improve voicer, feel free to open an issue or submit a pull request.
+Issues and pull requests are welcome. For larger changes, please open an issue first and read the [development guide](docs/development.md).
 
-For larger changes, please open an issue first so we can discuss the approach. See the [development guide](docs/development.md) to get started.
-
-Please [report security issues privately](SECURITY.md).
+Report security issues through the instructions in [SECURITY.md](SECURITY.md).
 
 ## Acknowledgements
 

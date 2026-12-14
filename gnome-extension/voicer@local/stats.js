@@ -28,11 +28,11 @@ export function savedMinutes({words = 0, secs = 0} = {}) {
     return Math.max(0, Math.round(words / TYPING_WPM - secs / 60));
 }
 
-// 'about 21 min', 'about 2 h 5 min', '< 1 min'.
+// 'about 21 min', 'about 2 h 5 min', 'under 1 min'.
 export function savedTime(day) {
     const min = savedMinutes(day);
     if (min < 1)
-        return '< 1 min';
+        return 'under 1 min';
     if (min < 60)
         return `about ${min} min`;
     const h = Math.floor(min / 60);

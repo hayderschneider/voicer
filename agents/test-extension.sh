@@ -408,7 +408,7 @@ sleep 0.5
 check "dictionary defaults to spelling, not replacement" "true|false" \
     "$(ev "__ui.choices().map(c => c.checked).join('|')")"
 shot dictionary-choices >/dev/null
-E "__ui.button('Save choices').emit('clicked', 0); 'ok'" >/dev/null
+E "__ui.button('Save').emit('clicked', 0); 'ok'" >/dev/null
 sleep 0.4
 learned=$(svc Learned)
 check "spelling hint sent without a forced replacement" yes \
@@ -424,7 +424,7 @@ sleep 0.5
 E "const replacement = __ui.choices()[1]; replacement.checked = true; replacement.emit('clicked', 0); 'ok'" >/dev/null
 check "choosing replacement clears spelling hint" "false|true" \
     "$(ev "__ui.choices().map(c => c.checked).join('|')")"
-E "__ui.button('Save choices').emit('clicked', 0); 'ok'" >/dev/null
+E "__ui.button('Save').emit('clicked', 0); 'ok'" >/dev/null
 sleep 0.4
 learned=$(svc Learned)
 check "forced replacement requires an explicit choice" yes \
@@ -492,7 +492,7 @@ app.connect('activate', () => {
             for (let child = w.get_first_child(); child; child = child.get_next_sibling()) walk(child);
         };
         walk(page);
-        const interval = rows.find(row => row.title === 'Processing interval');
+        const interval = rows.find(row => row.title === 'Update interval');
         if (interval?.value !== 1.5) throw new Error('Live processing interval default');
         interval.value = 0;
         if (settings.get_double('processing-interval-secs') !== 0) throw new Error('Disable early updates');
@@ -512,11 +512,11 @@ app.connect('activate', () => {
         for (let child = widget.get_first_child(); child; child = child.get_next_sibling()) walk(child);
     };
     walk(page);
-    const language = rows.find(row => row.title === 'Language');
-    const auto = rows.find(row => row.title === 'Auto languages');
+    const language = rows.find(row => row.title === 'Recognition language');
+    const auto = rows.find(row => row.title === 'Languages to detect');
     const assert = (condition, message) => { if (!condition) throw new Error(message); };
     const cleanup = rows.find(row => row.title === 'Cleanup language');
-    const corrections = rows.find(row => row.title === 'Remove fillers and fix spoken corrections');
+    const corrections = rows.find(row => row.title === 'Clean up speech');
     assert(cleanup.selected === 0 && cleanup.sensitive, 'Cleanup defaults to Auto');
     cleanup.selected = 1;
     assert(settings.get_string('cleanup-language') === 'en', 'English cleanup choice saved');
@@ -534,7 +534,7 @@ app.connect('activate', () => {
     settings.set_string('language-mode', 'en');
     assert(language.selected === 0 && !auto.sensitive, 'External change updates preferences');
     const model = rows.find(row => row.title === 'Model');
-    const vocabulary = rows.find(row => row.title.startsWith('Vocabulary hint'));
+    const vocabulary = rows.find(row => row.title.includes('vocabulary hints'));
     model.selected = 2;
     assert(settings.get_string('model') === 'parakeet-v3-q8', 'Parakeet selectable in the model picker');
     assert(language.selected === 2 && !language.sensitive && !auto.sensitive && !vocabulary.sensitive,
@@ -560,7 +560,7 @@ app.connect('activate', () => {
     loaded('parakeet-v3-q8');
     prefs._store.state = 'ready';
     storeChanged();
-    assert(!language.sensitive && !vocabulary.sensitive && model.subtitle.startsWith('Choose Whisper or Parakeet'),
+    assert(!language.sensitive && !vocabulary.sensitive && model.subtitle === 'Switching models may take a few seconds.',
         'Completed switch shows Parakeet controls');
     model.selected = 1;
     prefs._store.state = 'error';

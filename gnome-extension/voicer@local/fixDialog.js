@@ -68,9 +68,9 @@ function openFix(proxy, id, text, spoken, supportsHints) {
         }});
     }
     dialog('Fix last dictation',
-        'Correct the words that came out wrong. voicer then offers to remember them, ' +
-        'and "Paste last dictation again" pastes the corrected text.' +
-        (spoken ? ' "Use as spoken" restores the words cleanup removed.' : ''),
+        'Edit the text below. You can update the dictionary next, and the corrected ' +
+        'version becomes your last dictation.' +
+        (spoken ? ' Use as spoken restores text removed during cleanup.' : ''),
         entry, 'Continue', () => correct(proxy, id, text, entry.get_text(), supportsHints), entry, extra);
 }
 
@@ -92,7 +92,7 @@ function correct(proxy, id, original, text, supportsHints) {
         const box = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style_class: 'vr-fix-list'});
         const choices = pairs.map(([from, to]) => {
             const row = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, style_class: 'vr-fix-choice'});
-            const spelling = new CheckBox.CheckBox(`Remember spelling: ${to}`);
+            const spelling = new CheckBox.CheckBox(`Recognition hint: ${to}`);
             const replace = new CheckBox.CheckBox(`Always replace “${from}” with “${to}”`);
             spelling.checked = supportsHints;
             spelling.visible = supportsHints;
@@ -110,11 +110,10 @@ function correct(proxy, id, original, text, supportsHints) {
         const scroll = new St.ScrollView({style_class: 'vr-fix-scroll',
             hscrollbar_policy: St.PolicyType.NEVER});
         scroll.add_child(box);
-        dialog('Remember these words?',
-            (supportsHints ? 'Spelling hints help recognition without changing other words. ' : '') +
-            'Always replace changes every matching phrase. Leave both unchecked to skip a word. ' +
-            'Your corrected text is already saved for re-paste.',
-            scroll, 'Save choices', () => {
+        dialog('Update the dictionary?',
+            (supportsHints ? 'Recognition hints improve future transcription. ' : '') +
+            'Replacements always change matching text. Leave both unchecked to skip an item.',
+            scroll, 'Save', () => {
                 const words = choices.filter(c => c.spelling.checked).map(c => c.to);
                 const replacements = choices.filter(c => c.replace.checked).map(c => [c.from, c.to]);
                 if (words.length === 0 && replacements.length === 0)

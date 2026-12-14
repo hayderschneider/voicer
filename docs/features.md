@@ -59,17 +59,17 @@ If recognition returns a processing error, voicer retains the failed audio in me
 
 One failed recording is retained at a time. Another failure during retry keeps it available. Successful recognition, cancellation, explicit discard, starting a new recording, or restarting the service discards it. "Nothing heard" and intentional cancellation do not create retry recordings. Retry is unavailable while recording, transcribing or loading a model. After recognition succeeds, a clipboard error still leaves the text in Recent dictations.
 
-## Return to the original window
+## Paste into the starting window
 
 On by default (Preferences → General → Pasting). The text goes into the window you started the recording in, even if you switched windows while speaking or transcribing. GNOME brings that window back first, which can also switch you back to its workspace; the paste waits until the switch has finished. If that window was closed in the meantime, the text is only copied ("Copied – Ctrl+V"), so it never lands in a window you didn't mean. Switch it off to paste into whatever window has focus when the text is ready.
 
-## Preview before pasting
+## Show live preview
 
-Enable **Preferences → General → Recording → Preview before pasting** to see a temporary draft below the microphone. This takes precedence over live paste without changing its saved setting. Choose a mode before starting a recording. The caption doesn't take focus, and it can be seen in screen shares. Opening the menu hides it.
+Enable **Preferences → General → Recording → Show live preview** to see a temporary draft below the microphone. This takes precedence over live paste without changing its saved setting. Choose a mode before starting a recording. The caption doesn't take focus, and it can be seen in screen shares. Opening the menu hides it.
 
 Both engines periodically re-recognize up to the latest 12 seconds of audio. The caption shows at most the last 150 characters and can change. Preview uses the shared processing interval (at least 0.75 s) and session-end silence timeout (8 s by default with voice detection). Hold-to-talk still waits for release. At stop the caption disappears and Voicer recognizes the whole recording, so a long recording may take longer to finish. Only the final result counts toward statistics and history. Cancel drops the draft and audio. The time limit applies to the whole recording and copies rather than pastes.
 
-## Paste while I speak
+## Paste during pauses
 
 On by default. You don't have to stop: at every pause of about 0.6 s, voicer pastes what you said so far while the microphone keeps running, so a long text appears piece by piece; the top-bar timer shows `∞`. The session ends:
 
@@ -79,9 +79,9 @@ On by default. You don't have to stop: at every pause of about 0.6 s, voicer pas
 | **Escape twice** | stops at once, no Enter; only what wasn't pasted yet is dropped |
 | nothing | ends after 8 s without speech, no Enter (also right after the start, if you don't say anything) |
 
-Live chunks appear only while the window you started in is focused. Switch windows or workspaces and recognition continues, with new text held in memory and your clipboard left alone. While text is held, the top bar adds "· waiting" to the recording time and the menu says why. Returning yourself inserts the pending text once. When the recording ends, the remaining text is delivered using **Return to the original window**; with that setting on, this is the point when Voicer can bring you back. Double-tapping to stop inserts all remaining text before pressing Enter. Closing the original window leaves the remainder on the clipboard for recovery.
+Live chunks appear only while the window you started in is focused. Switch windows or workspaces and recognition continues, with new text held in memory and your clipboard left alone. While text is held, the top bar adds "· waiting" to the recording time and the menu says why. Returning yourself inserts the pending text once. When the recording ends, the remaining text is delivered using **Paste into the starting window**; with that setting on, this is the point when Voicer can bring you back. Double-tapping to stop inserts all remaining text before pressing Enter. Closing the original window leaves the remainder on the clipboard for recovery.
 
-**Preferences → General → Recording → Paste while I speak** contains the pause and session-end settings and **Processing interval** (default 1.5 s). This is the minimum time between recognizing completed chunks. Closely spaced pauses can be combined into one larger chunk; speech is never cut in the middle of a word to meet the interval. Zero normally processes every completed pause. If two successive updates take longer than the new audio they cover, Voicer temporarily spaces updates farther apart (up to 30 seconds). This applies to previews too. The extra delay halves with each update that keeps up. Shorter intervals can produce more frequent text and use more computation. Only one recognition job runs at once, and stopping always processes the remainder without waiting for the interval. Stop and cancel remain responsive while recognition runs.
+**Preferences → General → Recording → Paste during pauses** contains the pause and session-end settings and **Update interval** (default 1.5 s). This is the minimum time between recognizing completed chunks. Closely spaced pauses can be combined into one larger chunk; speech is never cut in the middle of a word to meet the interval. Zero normally processes every completed pause. If two successive updates take longer than the new audio they cover, Voicer temporarily spaces updates farther apart (up to 30 seconds). This applies to previews too. The extra delay halves with each update that keeps up. Shorter intervals can produce more frequent text and use more computation. Only one recognition job runs at once, and stopping always processes the remainder without waiting for the interval. Stop and cancel remain responsive while recognition runs.
 
 Only complete chunks are pasted. Recognition keeps the entire recorded chunk, including its trailing silence; speculative prefix results and silence trimming are not used. Pasted text is never revised by simulated deletion or replacement. Timing logs contain job counts, recognition time, final waiting time and delivery time, without recordings or transcripts.
 
@@ -91,27 +91,27 @@ Switch it off for the classic behaviour: one recording, one paste, with auto-sto
 
 ## Auto-stop
 
-With both preview and Paste while I speak off: once you have started speaking, 2 s of silence ends the recording and pastes the text. Silero VAD detects the silence, so background noise doesn't keep it running. Silence before you start speaking never stops a recording.
+With both live preview and Paste during pauses off: once you have started speaking, 2 s of silence ends the recording and pastes the text. Silero VAD detects the silence, so background noise doesn't keep it running. Silence before you start speaking never stops a recording.
 
 ## Time limit
 
-Applies in both modes: the longest recording (counted from the last pause with Paste while I speak), 300 s by default. At the limit the recording stops and the text is only copied, never pasted.
+Applies in both modes: the longest recording (counted from the last pause with Paste during pauses), 300 s by default. At the limit the recording stops and the text is only copied, never pasted.
 
 ## Languages
 
 Choose **Language: English / German / Auto** in the Voicer menu or **Preferences → Recognition → Language**. English is the default. English and German use that language directly, skipping detection. The choice is saved and applies to the next recording; switching during a streaming dictation does not change its later chunks. It needs no model reload. A retry uses the current choice.
 
-**Auto** detects among the languages checked under **Preferences → Recognition → Auto languages** (none checked: any of Whisper's 100 languages). English and German are checked by default. Switching to a fixed language preserves this list, ready for the next time you choose Auto. With a fixed language, switch manually before speaking the other language; use Auto for recordings that change language. Spoken corrections and the phantom-phrase filter currently know English and German.
+**Auto** detects among the languages checked under **Preferences → Recognition → Languages to detect** (none checked: any of Whisper's 100 languages). English and German are checked by default. Switching to a fixed language preserves this list, ready for the next time you choose Auto. With a fixed language, switch manually before speaking the other language; use Auto for recordings that change language. Spoken corrections and the phantom-phrase filter currently know English and German.
 
 ## Spoken corrections
 
-With **Remove fillers and fix spoken corrections** enabled, the same cleanup pipeline runs after Whisper or Parakeet, before dictionary replacements and pasting. It removes hesitation fillers such as English "um" and "uh" and German "äh" and "ähm", including elongated spellings such as "ummmmm" and "ähhhmmm". Quoted text, code in backticks and uppercase acronyms are preserved by filler and repetition cleanup. Words misrecognized as ordinary words (for example, "arms") cannot safely be removed by these rules.
+With **Clean up speech** enabled, the same cleanup pipeline runs after Whisper or Parakeet, before dictionary replacements and pasting. It removes hesitation fillers such as English "um" and "uh" and German "äh" and "ähm", including elongated spellings such as "ummmmm" and "ähhhmmm". Quoted text, code in backticks and uppercase acronyms are preserved by filler and repetition cleanup. Words misrecognized as ordinary words (for example, "arms") cannot safely be removed by these rules.
 
 **Preferences → Recognition → Cleanup language** is independent of recognition language and works with either model. **Auto** (the default) uses the language reported by the recognizer. Native Parakeet supplies no language label, so Auto removes ambiguous "um" only when the chunk has at least two distinct English markers and no German markers; "um" before a number or a mid-sentence capitalized word is also kept. Short or mixed dictations can retain "um". Choose **English** for English dictation to remove it even in "Um, let's start." Choose **German** to preserve the preposition "um" while removing "äh" and "ähm". The cleanup language applies to the next recording, remains selected when switching models, and does not restrict Parakeet's automatic recognition.
 
 Cleanup also removes short unfinished restarts: "I I think" becomes "I think", "we should, we should start" becomes "we should start", and "ich ich denke" becomes "ich denke". This is deliberately conservative: emphasis ("no, no", "very, very"), grammatical repetitions ("had had", "das das"), complete repeated sentences, and repetitions across sentence boundaries remain. **As spoken** in Recent dictations retains the text before all of this cleanup. Disabling the cleanup switch disables filler removal, restart removal and spoken corrections together; the separate recognition-loop safeguard remains active.
 
-On by default (Preferences → Recognition). A correction you say while dictating is resolved by fixed rules, no AI. "the chart from Monday, sorry, the table from Tuesday" becomes "the table from Tuesday", "um 5, nein, um 6 Uhr" becomes "um 6 Uhr", and "scratch that" / "streich das" on its own deletes the sentence before it. Triggers (sorry, no, nein, I mean, ich meine, Entschuldigung, pardon) count only between commas, the words after them must restart what you are correcting (same first word, or a number for a number), and the correction can't be much longer than what it replaces, so "I like the design, I mean, the colors are great", "Sorry, I'm late" or "Streich das Wort" stay as they are. It works within the piece being pasted; with Paste while I speak, a sentence already pasted can't be taken back.
+On by default (Preferences → Recognition). A correction you say while dictating is resolved by fixed rules, no AI. "the chart from Monday, sorry, the table from Tuesday" becomes "the table from Tuesday", "um 5, nein, um 6 Uhr" becomes "um 6 Uhr", and "scratch that" / "streich das" on its own deletes the sentence before it. Triggers (sorry, no, nein, I mean, ich meine, Entschuldigung, pardon) count only between commas, the words after them must restart what you are correcting (same first word, or a number for a number), and the correction can't be much longer than what it replaces, so "I like the design, I mean, the colors are great", "Sorry, I'm late" or "Streich das Wort" stay as they are. It works within the piece being pasted; with Paste during pauses, a sentence already pasted can't be taken back.
 
 ## Dictionary
 
@@ -134,11 +134,11 @@ spelling hints are retained for switching back to Whisper.
 
 ## Pause music while recording
 
-On by default (Preferences → General → Recording). When a recording starts, every media player that is playing (Spotify, a video in the browser, a podcast app; anything that speaks MPRIS) is paused, and exactly those are resumed when it ends, however it ends. A player you had paused yourself stays paused. With Paste while I speak, the music stays paused for the whole session.
+On by default (Preferences → General → Recording). When a recording starts, every media player that is playing (Spotify, a video in the browser, a podcast app; anything that speaks MPRIS) is paused, and exactly those are resumed when it ends, however it ends. A player you had paused yourself stays paused. With Paste during pauses, the music stays paused for the whole session.
 
 ## Models
 
-**Preferences → Recognition → Advanced → Unload idle model** defaults to **Never**. Choose immediately or after 5, 15, or 60 idle minutes to release the recognizer. The lightweight voice detector stays available. Voicer opens the microphone before reloading the model, so initial speech is buffered. Both engines warm up with a second of synthetic silence, not microphone audio. Recording, transcription and retry work prevent unloading.
+**Preferences → Recognition → Advanced → Unload model when idle** defaults to **Never**. Choose immediately or after 5, 15, or 60 idle minutes to release the recognizer. The lightweight voice detector stays available. Voicer opens the microphone before reloading the model, so initial speech is buffered. Both engines warm up with a second of synthetic silence, not microphone audio. Recording, transcription and retry work prevent unloading.
 
 Managed by the voicer service; Preferences → Recognition → **Manage models** shows and controls them.
 

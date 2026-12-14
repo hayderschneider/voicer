@@ -7,7 +7,7 @@
     <!-- Hotkeys. None preset: pick keys that don't clash (preferences, or setup.sh). -->
     <key name="hotkey-toggle" type="as">
       <default>[]</default>
-      <summary>Start and stop dictation</summary>
+      <summary>Start or stop recording</summary>
     </key>
     <key name="hotkey-hold" type="as">
       <default>[]</default>
@@ -19,7 +19,7 @@
     </key>
     <key name="hotkey-repaste" type="as">
       <default>[]</default>
-      <summary>Paste the last dictation again</summary>
+      <summary>Paste the last dictation</summary>
     </key>
     <key name="hotkey-fix" type="as">
       <default>[]</default>
@@ -42,7 +42,7 @@
     </key>
     <key name="prompt" type="s">
       <default>''</default>
-      <summary>Vocabulary hint: names, product terms</summary>
+      <summary>Whisper vocabulary hints</summary>
     </key>
     <key name="cleanup-language" type="s">
       <choices><choice value="auto"/><choice value="en"/><choice value="de"/></choices>
@@ -51,7 +51,7 @@
     </key>
     <key name="gpu" type="b">
       <default>true</default>
-      <summary>Use the GPU (Vulkan builds)</summary>
+      <summary>Use GPU acceleration</summary>
     </key>
     <key name="unload-minutes" type="i">
       <default>-1</default>
@@ -67,7 +67,7 @@
     <key name="max-secs" type="i">
       <range min="10" max="3600"/>
       <default>300</default>
-      <summary>Time limit per recording, in seconds</summary>
+      <summary>Maximum recording length, in seconds</summary>
     </key>
     <key name="auto-stop-secs" type="d">
       <range min="0.5" max="30"/>
@@ -97,15 +97,15 @@
     </key>
     <key name="paste-while-speaking" type="b">
       <default>true</default>
-      <summary>Paste while I speak</summary>
+      <summary>Paste during pauses</summary>
     </key>
     <key name="auto-stop" type="b">
       <default>true</default>
-      <summary>Stop after silence (when paste while I speak is off)</summary>
+      <summary>Stop after silence when live modes are off</summary>
     </key>
     <key name="paste-origin" type="b">
       <default>true</default>
-      <summary>Return to the original window</summary>
+      <summary>Paste into the starting window</summary>
     </key>
     <key name="pause-media" type="b">
       <default>true</default>
@@ -113,7 +113,7 @@
     </key>
     <key name="corrections" type="b">
       <default>true</default>
-      <summary>Remove fillers and fix spoken corrections</summary>
+      <summary>Clean up speech</summary>
     </key>
 
     <!-- Internal -->

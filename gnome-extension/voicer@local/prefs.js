@@ -68,7 +68,7 @@ function group(page, title, description = '') {
     return g;
 }
 
-const MODEL_SUBTITLE = 'Choose Whisper or Parakeet. Switching loads the selected model.';
+const MODEL_SUBTITLE = 'Switching models may take a few seconds.';
 
 export default class VoicerPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
@@ -161,9 +161,8 @@ export default class VoicerPreferences extends ExtensionPreferences {
         };
 
         const totals = group(page, 'Words dictated',
-            `Counted on this computer, per day: only the number of words, never the text. ` +
-            `Time saved is how long typing them would take at ${Stats.TYPING_WPM} words per minute, ` +
-            'minus the time you spent dictating them.');
+            `Stored locally as daily totals—never transcript text. Time saved compares ` +
+            `dictation time with typing at ${Stats.TYPING_WPM} words per minute.`);
         const today = valueRow('Today');
         const week = valueRow('Last 7 days');
         const all = valueRow('All time');
@@ -247,30 +246,30 @@ export default class VoicerPreferences extends ExtensionPreferences {
         };
 
         const recording = group(page, 'Recording');
-        recording.add(expander('live-preview', 'Preview before pasting',
-            'See a draft below the microphone. Only the final text is pasted when recording stops.', [
-                spinRow(settings, 'processing-interval-secs', 'Preview interval',
-                    'Seconds between updates, at least 0.75. Shared with live paste.', 0.5, 1),
-                spinRow(settings, 'session-end-secs', 'End of a session',
-                    'Seconds of silence before stopping, except when holding the talk key', 1, 0),
+        recording.add(expander('live-preview', 'Show live preview',
+            'Show a changing draft while recording. Only the final text is pasted.', [
+                spinRow(settings, 'processing-interval-secs', 'Update interval',
+                    'Seconds between preview and live-paste updates. Minimum 0.75.', 0.5, 1),
+                spinRow(settings, 'session-end-secs', 'Stop after silence',
+                    'Seconds of silence before recording stops.', 1, 0),
             ]));
-        const paste = expander('paste-while-speaking', 'Paste while I speak',
-            'Text appears at pauses; switching away holds it until you return or finish', [
-                spinRow(settings, 'chunk-pause-secs', 'Pause that pastes',
-                    'Seconds of silence that end a chunk. Recognizing and pasting it takes a moment longer', 0.1, 1),
-                spinRow(settings, 'session-end-secs', 'End of a session',
-                    'Seconds without speech that end the recording', 1, 0),
-                spinRow(settings, 'processing-interval-secs', 'Processing interval',
-                    'Minimum seconds between updates. Voicer slows updates if recognition falls behind.', 0.5, 1),
+        const paste = expander('paste-while-speaking', 'Paste during pauses',
+            'Paste completed phrases whenever you pause.', [
+                spinRow(settings, 'chunk-pause-secs', 'Paste after',
+                    'Seconds of silence before pasting.', 0.1, 1),
+                spinRow(settings, 'session-end-secs', 'End session after',
+                    'Seconds of silence before recording stops.', 1, 0),
+                spinRow(settings, 'processing-interval-secs', 'Update interval',
+                    'Minimum seconds between recognition updates.', 0.5, 1),
             ]);
         settings.bind('live-preview', paste, 'sensitive',
             Gio.SettingsBindFlags.GET | Gio.SettingsBindFlags.INVERT_BOOLEAN);
         recording.add(paste);
         // Auto-stop is the fallback when paste while I speak is off (that has its own pauses).
         const autoStop = expander('auto-stop', 'Stop after silence',
-            'When both preview and live paste are off', [
-                spinRow(settings, 'auto-stop-secs', 'Silence that stops',
-                    'Seconds of silence once you have spoken', 0.5, 1),
+            'Available when live preview and paste during pauses are off.', [
+                spinRow(settings, 'auto-stop-secs', 'Stop after',
+                    'Seconds of silence after speech begins.', 0.5, 1),
             ]);
         const syncStop = () => {
             autoStop.sensitive = !settings.get_boolean('live-preview') && !settings.get_boolean('paste-while-speaking');
@@ -286,12 +285,11 @@ export default class VoicerPreferences extends ExtensionPreferences {
         recording.add(switchRow(settings, 'pause-media', 'Pause music while recording'));
         // Applies in both modes, so it stands apart from the mode switches above: under the open
         // "Stop after silence" it would read as one of its settings.
-        group(page, '').add(spinRow(settings, 'max-secs', 'Time limit',
-            'Longest recording in seconds, in either mode (counted from the last pause with paste ' +
-            'while I speak). Longer ones are copied, not pasted', 30, 0));
+        group(page, '').add(spinRow(settings, 'max-secs', 'Maximum recording length',
+            'At the limit, text is copied instead of pasted.', 30, 0));
 
-        group(page, 'Pasting').add(switchRow(settings, 'paste-origin', 'Return to the original window',
-            'Paste where the recording started, even after switching windows'));
+        group(page, 'Pasting').add(switchRow(settings, 'paste-origin', 'Paste into the starting window',
+            'Return to the window where dictation started before pasting.'));
 
         group(page, 'Statistics').add(this._statisticsRow(window));
         return page;
@@ -380,9 +378,9 @@ export default class VoicerPreferences extends ExtensionPreferences {
             combo.updating = false;
             manage.sensitive = online;
             const more = models.filter(m => m.state !== 'downloaded').length;
-            manage.subtitle = !online ? 'Needs the voicer service running'
-                : models.some(m => m.state === 'downloading') ? 'A download is running'
-                    : `${more} more available to download`;
+            manage.subtitle = !online ? 'Start voicer to manage models.'
+                : models.some(m => m.state === 'downloading') ? 'Download in progress'
+                    : `${more} ${more === 1 ? 'model' : 'models'} available`;
         };
         modelRow.connect('notify::selected', () => {
             const choice = combo.choices[modelRow.selected];
@@ -399,7 +397,7 @@ export default class VoicerPreferences extends ExtensionPreferences {
 
         // Languages: a row showing the choice, opening a searchable list (Whisper's own list,
         // from the service).
-        const langRow = new Adw.ActionRow({title: 'Auto languages', activatable: true});
+        const langRow = new Adw.ActionRow({title: 'Languages to detect', activatable: true});
         langRow.add_suffix(new Gtk.Image({icon_name: 'go-next-symbolic'}));
         speech.add(langRow);
         const langs = {all: []};
@@ -407,10 +405,10 @@ export default class VoicerPreferences extends ExtensionPreferences {
             const chosen = settings.get_strv('languages');
             const name = code => langs.all.find(([c]) => c === code)?.[1] ?? code;
             langRow.subtitle = chosen.length ? chosen.map(name).join(', ')
-                : 'Any: detected from what you say';
+                : 'Any supported language';
             langRow.sensitive = this._store.online && settings.get_string('language-mode') === 'auto';
             if (isParakeet(this._activeModel(settings))) {
-                langRow.subtitle = 'Whisper only. Parakeet detects its 25 supported languages automatically.';
+                langRow.subtitle = 'Whisper only. Parakeet detects languages automatically.';
                 langRow.sensitive = false;
             }
         };
@@ -437,12 +435,12 @@ export default class VoicerPreferences extends ExtensionPreferences {
         });
         langRow.connect('activated', () => window.push_subpage(this._languagesPage(settings, langs.all)));
 
-        const vocabulary = entryRow('Vocabulary hint: names, product terms',
+        const vocabulary = entryRow('Whisper vocabulary hints',
             settings.get_string('prompt'), text => text.trim(),
             text => settings.set_string('prompt', text));
         const vocabularyState = () => {
             vocabulary.sensitive = !isParakeet(this._activeModel(settings));
-            vocabulary.title = vocabulary.sensitive ? 'Vocabulary hint: names, product terms' : 'Vocabulary hint (Whisper only)';
+            vocabulary.title = vocabulary.sensitive ? 'Whisper vocabulary hints' : 'Vocabulary hints (Whisper only)';
         };
         const vocabularyId = settings.connect('changed::model', vocabularyState);
         vocabulary.connect('destroy', () => settings.disconnect(vocabularyId));
@@ -453,9 +451,8 @@ export default class VoicerPreferences extends ExtensionPreferences {
         speech.add(vocabulary);
 
         // Changes the transcript, like the dictionary and the vocabulary hint.
-        speech.add(switchRow(settings, 'corrections', 'Remove fillers and fix spoken corrections',
-            'Removes hesitations and short repeated starts; "the app, sorry, the repository" becomes "the repository". ' +
-            'Recent dictations keep the text as spoken'));
+        speech.add(switchRow(settings, 'corrections', 'Clean up speech',
+            'Remove fillers, false starts and spoken corrections.'));
         const cleanupChoices = [['auto', 'Auto'], ['en', 'English'], ['de', 'German']];
         const cleanup = new Adw.ComboRow({
             title: 'Cleanup language',
@@ -466,9 +463,9 @@ export default class VoicerPreferences extends ExtensionPreferences {
             cleanup.selected = cleanupChoices.findIndex(([value]) => value === mode);
             cleanup.sensitive = settings.get_boolean('corrections');
             cleanup.subtitle = mode === 'auto'
-                ? 'Uses the detected language when available. Short or mixed dictations may keep “um”.'
-                : mode === 'en' ? 'Removes English “um”, including in short dictations. Applies to the next recording.'
-                    : 'Keeps German “um” and removes “äh” and “ähm”. Applies to the next recording.';
+                ? 'Use the detected language.'
+                : mode === 'en' ? 'Remove English fillers.'
+                    : 'Remove German fillers but keep German “um”.';
         };
         refreshCleanup();
         cleanup.connect('notify::selected', () => {
@@ -487,8 +484,8 @@ export default class VoicerPreferences extends ExtensionPreferences {
         const advanced = group(page, 'Advanced');
         const minutes = [-1, 0, 5, 15, 60];
         const idle = new Adw.ComboRow({
-            title: 'Unload idle model',
-            subtitle: 'Free memory between dictations. The next transcription may take longer.',
+            title: 'Unload model when idle',
+            subtitle: 'Free memory after inactivity. The next dictation starts more slowly.',
             model: Gtk.StringList.new(['Never', 'Immediately', 'After 5 minutes', 'After 15 minutes', 'After 1 hour']),
         });
         const syncIdle = () => {
@@ -503,15 +500,16 @@ export default class VoicerPreferences extends ExtensionPreferences {
                 settings.set_int('unload-minutes', value);
         });
         advanced.add(idle);
-        advanced.add(switchRow(settings, 'gpu', 'Use the GPU',
-            'Vulkan; much faster. Only has an effect in a GPU build. Reloads the model'));
-        advanced.add(spinRow(settings, 'threads', 'CPU threads', 'Usually the number of physical cores', 1, 0));
+        advanced.add(switchRow(settings, 'gpu', 'Use GPU acceleration',
+            'Requires Vulkan support. Changing this reloads the model.'));
+        advanced.add(spinRow(settings, 'threads', 'CPU threads',
+            'Usually match the number of physical CPU cores.', 1, 0));
         return page;
     }
 
     _language(settings) {
         const row = new Adw.ComboRow({
-            title: 'Language',
+            title: 'Recognition language',
             model: Gtk.StringList.new(LANGUAGE_CHOICES.map(([, label]) => label)),
         });
         let updating = false;
@@ -521,9 +519,9 @@ export default class VoicerPreferences extends ExtensionPreferences {
             const parakeet = isParakeet(this._activeModel(settings));
             row.sensitive = !parakeet;
             row.selected = LANGUAGE_CHOICES.findIndex(([value]) => value === (parakeet ? 'auto' : mode));
-            row.subtitle = parakeet ? 'Parakeet detects its 25 supported languages automatically.' : mode === 'auto'
-                ? 'Detects among Auto languages. Applies to the next recording.'
-                : 'Skips language detection. Applies to the next recording.';
+            row.subtitle = parakeet ? 'Parakeet detects languages automatically.' : mode === 'auto'
+                ? 'Detect among the selected languages.'
+                : 'Use this language without detection.';
             updating = false;
         };
         refresh();
@@ -546,8 +544,8 @@ export default class VoicerPreferences extends ExtensionPreferences {
     // none checked = any. Search by name or code.
     _languagesPage(settings, all) {
         const page = new Adw.PreferencesPage();
-        const box = group(page, '', 'Whisper detects which of the checked languages you speak, ' +
-            'per dictation. Fewer languages make detection more reliable. None checked: any language.');
+        const box = group(page, '', 'Whisper detects among these languages. Selecting fewer can ' +
+            'improve accuracy. Select none to allow any language.');
         const search = new Gtk.SearchEntry({placeholder_text: 'Search languages', margin_bottom: 12});
         box.add(search);
         const list = new Gtk.ListBox({selection_mode: Gtk.SelectionMode.NONE, css_classes: ['boxed-list']});
@@ -584,7 +582,7 @@ export default class VoicerPreferences extends ExtensionPreferences {
         });
         const view = new Adw.ToolbarView({content: page});
         view.add_top_bar(new Adw.HeaderBar());
-        return new Adw.NavigationPage({title: 'Auto languages', child: view});
+        return new Adw.NavigationPage({title: 'Languages to detect', child: view});
     }
 
     // "Manage models": the service's model store. Every offered model with its size and state;
@@ -593,9 +591,8 @@ export default class VoicerPreferences extends ExtensionPreferences {
     _modelsPage(window) {
         const page = new Adw.PreferencesPage();
         const about = group(page, '');
-        const list = group(page, 'Models', 'Large v3 Turbo is best for German and English; Small ' +
-            'and Base are faster but weaker. Parakeet v3 is fast and supports 25 European languages. ' +
-            'Choose the one to use on the Recognition page.');
+        const list = group(page, 'Models',
+            'Download models here, then select one on the Recognition page.');
         const rows = new Map();
         this._listen(list, ev => {
             if (ev.progress) {
@@ -604,8 +601,8 @@ export default class VoicerPreferences extends ExtensionPreferences {
             }
             const {dir, source, models} = this._store;
             about.description = GLib.markup_escape_text(`Source: ${source}. Stored in ` +
-                `${dir.replace(GLib.get_home_dir(), '~')}. Every file is checked against its known ` +
-                'size and checksum. Downloads continue when this window is closed.', -1);
+                `${dir.replace(GLib.get_home_dir(), '~')}. Downloads continue in the background. ` +
+                'Files are verified before use.', -1);
             for (const m of models) {
                 if (!rows.has(m.name)) {
                     const row = this._modelRow(m, window);

@@ -461,7 +461,7 @@ class VoicerIndicator extends PanelMenu.Button {
         on.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
         // Correct: the last dictation and the words voicer gets wrong.
-        this._mRepaste = on.addAction('Paste last dictation again', () => this._callAfterFocus('Repaste'));
+        this._mRepaste = on.addAction('Paste last dictation', () => this._callAfterFocus('Repaste'));
         this._mRecent = new PopupMenu.PopupSubMenuMenuItem('Recent dictations');
         on.addMenuItem(this._mRecent);
         this._mFix = on.addAction('Fix last dictation…', () => this.fixLast());
