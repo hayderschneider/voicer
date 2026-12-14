@@ -137,6 +137,7 @@ Log out and back in to remove the top-bar indicator. Both options leave system p
 
 ## Documentation
 
+- [Changelog](CHANGELOG.md)
 - [Features and configuration](docs/features.md)
 - [Privacy and security](docs/security.md)
 - [Development and architecture](docs/development.md)
