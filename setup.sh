@@ -23,6 +23,68 @@ for a in "$@"; do
 done
 step() { printf '\n==> %s\n' "$*"; }
 
+# Default models, pinned to the sizes and SHA-256 in src/models.rs (keep the two in step).
+# The app pins no size for the tiny Silero VAD, so only its hash is checked here too.
+WHISPER_FILE=ggml-large-v3-turbo-q5_0.bin
+WHISPER_BYTES=574041195
+WHISPER_SHA=394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2
+VAD_FILE=ggml-silero-v5.1.2.bin
+VAD_SHA=29940d98d42b91fbd05ce489f3ecf7c72f0a42f027e4875919a28fb4c04ea2cf
+
+# model_ok FILE SHA [BYTES]: 0 if FILE matches the pinned hash (and size, when given).
+# Prints why not on stderr.
+model_ok() {
+  local f=$1 sha=$2 bytes=${3:-} len got
+  if [ -n "$bytes" ]; then
+    len=$(wc -c < "$f") || return 1
+    if [ "$len" != "$bytes" ]; then
+      echo "wrong size ($len bytes, expected $bytes)" >&2; return 1
+    fi
+  fi
+  got=$(sha256sum "$f" | cut -d' ' -f1) || return 1
+  if [ "$got" != "$sha" ]; then
+    echo "checksum mismatch: the file is damaged or was replaced" >&2; return 1
+  fi
+}
+
+# fetch_model URL DIR FILE SHA [BYTES]: keep a verified existing file, else download to
+# FILE.part, verify it, and only then give it its real name. An existing file that fails its
+# check is left untouched and the install stops: it may be the user's own data.
+fetch_model() {
+  local url=$1 dir=$2 file=$3 sha=$4 bytes=${5:-} dest part
+  dest="$dir/$file"; part="$dest.part"
+  if [ -e "$dest" ]; then
+    if model_ok "$dest" "$sha" "$bytes"; then echo "have $file (verified)"; return 0; fi
+    echo "error: existing $dest does not match the pinned model." >&2
+    echo "       Not deleting it. Move or remove it, then run setup.sh again to download a verified copy." >&2
+    return 1
+  fi
+  rm -f "$part"
+  if ! curl -q --proto =https -fsSL --retry 3 --connect-timeout 20 \
+       --speed-limit 1024 --speed-time 30 -o "$part" "$url/$file"; then
+    rm -f "$part"
+    echo "error: download of $file failed ($url/$file). Check the network and run setup.sh again." >&2
+    return 1
+  fi
+  if ! model_ok "$part" "$sha" "$bytes"; then
+    rm -f "$part"
+    echo "error: downloaded $file failed verification; it was discarded. Run setup.sh again." >&2
+    return 1
+  fi
+  mv "$part" "$dest"
+  echo "downloaded $file (verified)"
+}
+
+# Fedora only: the ALSA "default" device voicer records through exists on a PipeWire system
+# only with pipewire-alsa. Detect PipeWire conservatively (installed, and PulseAudio is not)
+# so PulseAudio-only systems are not switched to PipeWire.
+pipewire_needs_alsa() {
+  rpm -q --quiet pipewire 2>/dev/null && ! rpm -q --quiet pulseaudio 2>/dev/null
+}
+
+# Test hook: load the functions above without running the installer.
+[ "${VOICER_SETUP_SOURCE_ONLY:-}" = 1 ] && return 0
+
 # Super+R toggles recording; Shift+Super+R stops and sends.
 HOTKEY="${VOICER_HOTKEY:-<Super>r}"
 HOTKEY_REPASTE="${VOICER_HOTKEY_REPASTE:-<Control><Super>v}"
@@ -47,6 +109,7 @@ if [ "$SKIP_PKGS" = 0 ]; then
     pkgs=(git gcc-c++ cmake clang clang-devel pkgconf-pkg-config alsa-lib-devel libxkbcommon-x11
           wl-clipboard xclip libnotify curl)
     [ "$VULKAN" = 1 ] && pkgs+=(vulkan-headers vulkan-loader-devel glslc)
+    pipewire_needs_alsa && pkgs+=(pipewire-alsa)
     sudo dnf install -y "${pkgs[@]}"
   elif command -v apt-get >/dev/null; then
     pkgs=(git build-essential cmake clang libclang-dev pkg-config libasound2-dev libxkbcommon-x11-0
@@ -84,13 +147,12 @@ install -Dm755 target/release/voicer "$HOME/.local/bin/voicer"
 echo "installed ~/.local/bin/voicer"
 
 # ---------------------------------------------------------------- models
-step "Downloading models (skipped if present)"
+step "Checking models (downloading any that are missing)"
 MODELS="${XDG_DATA_HOME:-$HOME/.local/share}/voicer/models"
 mkdir -p "$MODELS"
-fetch() { [ -f "$MODELS/$2" ] || { curl -q --proto =https -fL --retry 3 -o "$MODELS/$2.part" "$1/$2" && mv "$MODELS/$2.part" "$MODELS/$2"; }; }
 # The default model; another one chosen in the preferences is downloaded when selected.
-fetch https://huggingface.co/ggerganov/whisper.cpp/resolve/main ggml-large-v3-turbo-q5_0.bin
-fetch https://huggingface.co/ggml-org/whisper-vad/resolve/main ggml-silero-v5.1.2.bin
+fetch_model https://huggingface.co/ggerganov/whisper.cpp/resolve/main "$MODELS" "$WHISPER_FILE" "$WHISPER_SHA" "$WHISPER_BYTES"
+fetch_model https://huggingface.co/ggml-org/whisper-vad/resolve/main "$MODELS" "$VAD_FILE" "$VAD_SHA"
 
 # ---------------------------------------------------------------- systemd user services
 step "Installing the systemd user service (voicer autostart)"
@@ -118,7 +180,14 @@ WantedBy=graphical-session.target
 EOF
 systemctl --user daemon-reload
 systemctl --user enable voicer.service
-systemctl --user restart voicer.service || true
+SERVICE_OK=1
+if ! systemctl --user restart voicer.service; then
+  SERVICE_OK=0
+  echo "warning: voicer.service did not start." >&2
+  echo "         See why: journalctl --user -u voicer.service -n 50 --no-pager" >&2
+  echo "         Status:  systemctl --user status voicer.service" >&2
+  echo "         It is enabled; after fixing the cause: systemctl --user restart voicer.service" >&2
+fi
 
 # ---------------------------------------------------------------- GNOME extension (top-bar indicator)
 if command -v gnome-shell >/dev/null; then
@@ -172,4 +241,8 @@ if command -v gsettings >/dev/null && [[ "${XDG_CURRENT_DESKTOP:-}" == *GNOME* ]
   for n in $(seq 1 9); do unbind "voicer-$n"; unbind "voicer-send-$n"; done
 fi
 
-step "Done. Settings and hotkeys: top-bar menu > Preferences…"
+if [ "$SERVICE_OK" = 1 ]; then
+  step "Done. Settings and hotkeys: top-bar menu > Preferences…"
+else
+  step "Installed, but voicer.service is not running (see the warning above). Settings: top-bar menu > Preferences…"
+fi

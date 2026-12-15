@@ -31,6 +31,9 @@ jobs:
       - name: Check shell script syntax
         run: git ls-files -z -- '*.sh' | xargs -0 -r -n1 bash -n
 
+      - name: Run installer tests (mocked)
+        run: bash tests/setup-installer.sh
+
       - name: Check GSettings schema
         run: glib-compile-schemas --strict --dry-run gnome-extension/voicer@local/schemas
 

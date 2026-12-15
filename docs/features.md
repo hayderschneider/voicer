@@ -154,7 +154,7 @@ Managed by the voicer service; Preferences → Recognition → **Manage models**
 - Sources: Hugging Face, [`ggerganov/whisper.cpp`](https://huggingface.co/ggerganov/whisper.cpp/tree/main) and [`handy-computer/parakeet-tdt-0.6b-v3-gguf`](https://huggingface.co/handy-computer/parakeet-tdt-0.6b-v3-gguf). Stored in `~/.local/share/voicer/models`.
 - A model is downloaded only when you press Download, in the background with progress (dictation keeps working, and closing the window doesn't stop it). Each file is checked against its pinned size and SHA-256 before it gets its final name and again before loading; a file that doesn't match is never used.
 - The Model choice lists only downloaded models; a finished download isn't selected for you. Remove frees the space (not for the model in use). Switching the model or the GPU setting reloads the model (a few seconds, "Loading model…" in the menu).
-- `setup.sh` downloads the default model. Only the Silero VAD (0.9 MB) is fetched by the service itself if missing.
+- `setup.sh` downloads the default Whisper model and the Silero VAD, checking the Whisper model against its pinned size and SHA-256 and the Silero VAD against its pinned SHA-256 (no size is pinned for it) before giving each its final name, and stops if an existing file does not match (it never deletes it). Only the Silero VAD (0.9 MB) is fetched by the service itself if missing.
 
 To switch backend, download Parakeet in **Manage models**, then choose **Parakeet v3
 (Q8)** in **Model**. Choose a Whisper model to switch back. The selected engine stays
@@ -190,7 +190,7 @@ To follow the service log, run `journalctl --user -u voicer -f`.
 
 ## Other desktops
 
-Without the GNOME extension (KDE, Hyprland, X11, or the extension disabled) the text is only copied, with a notification: press Ctrl+V. Bind a key to the signals above:
+Without the GNOME extension (KDE, Hyprland, X11, or the extension disabled) the text is only copied to the clipboard: press Ctrl+V. A normal successful copy shows no notification; errors and the time limit still do. Bind a key to the signals above:
 
 - **KDE:** System Settings → Shortcuts → Custom Shortcuts → New → Command: `pkill -USR1 -x voicer`
 - **Hyprland** (`hyprland.conf`):

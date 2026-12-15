@@ -86,6 +86,8 @@ For a CPU-only build, run this **instead**:
 
 Run the [installer](setup.sh) as your desktop user. It builds voicer, downloads the default model, installs the GNOME extension and creates a systemd user service. It may request `sudo` to install system packages.
 
+By default it also builds the optional Parakeet backend, which downloads and builds [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp) from GitHub and, in the default Vulkan build (not `--cpu`), Khronos SPIRV-Headers, each at a pinned commit. Add `--skip-parakeet` to build only the Whisper backend and skip those downloads.
+
 **Log out and back in** to activate the GNOME extension.
 
 ## Getting started
