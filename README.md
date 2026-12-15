@@ -23,7 +23,7 @@ Dictate a quick reply or a longer draft without leaving the app you’re working
 - **System-wide pasting.** Use the same shortcut in terminals, editors, browsers and chat apps without installing a plugin for each one.
 - **Continuous dictation.** Dictate a whole paragraph without restarting after each sentence. Let phrases appear as you pause, or follow a live preview and paste only the final text.
 - **Recording shortcuts.** Hold a shortcut and release to paste without sending. To send a prompt, double-tap the start/stop shortcut while recording. voicer pastes and presses Enter.
-- **Model choice.** Save disk space with Whisper Base, which supports the same 100 languages as the larger Whisper models. Run on the CPU or use a compatible GPU with the Vulkan build.
+- **Model choice.** Choose a smaller model to save disk space, or a larger one for better recognition. Run on the CPU or use a compatible GPU with the Vulkan build.
 - **Language detection.** Set Whisper to Auto or use Parakeet to dictate in different supported languages without switching settings between recordings.
 
 | Model | Download size | Languages |
