@@ -1,6 +1,8 @@
 # voicer
 
-Speak your thoughts into the app you’re using. voicer transcribes speech locally on Linux.
+Speak your thoughts into the app you’re using. voicer is a local dictation app for **Linux with GNOME**.
+
+Native desktop integration requires **GNOME Shell 51 on Wayland**. On other Linux desktops, voicer copies text to the clipboard for manual pasting.
 
 I built voicer because I find it easier to explain a problem, describe a feature or give feedback to a coding agent by speaking than by typing. I use it mostly with Claude Code and Codex.
 
