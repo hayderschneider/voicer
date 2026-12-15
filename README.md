@@ -1,8 +1,10 @@
 # voicer
 
+![Voicer — local dictation for Linux with GNOME.](docs/assets/voicer-social-preview.png)
+
 voicer is a local dictation app for Linux with GNOME. Press a shortcut, speak, and your words appear at the cursor.
 
-I built voicer because I find it easier to speak than to type. I mostly use it to dictate prompts for my coding agents.
+I built voicer because I wasn’t happy with the dictation options available on GNOME. I mostly use it to dictate prompts for my coding agents.
 
 ## Features
 
@@ -10,11 +12,9 @@ I built voicer because I find it easier to speak than to type. I mostly use it t
 
 You can dictate without sending recordings to a transcription service.
 
-- **Local recognition.** Whisper or Parakeet transcribes speech on your computer. You don’t need an account, subscription or API key.
-- **Offline dictation.** Once the recognition model and voice detector are downloaded, you can keep dictating without a network connection.
-- **In-memory recovery.** voicer keeps recent dictations and retry audio in memory for recovery without saving them to disk. Restarting the service clears them.
-
-Clipboard managers and destination apps may store or sync pasted text. See [privacy and security](docs/security.md).
+- **Local recognition.** Speech recognition runs entirely on your computer. No account, subscription or API key required.
+- **Offline dictation.** After installation, you can dictate without an internet connection.
+- **No recording archive.** voicer keeps recent dictations in memory without saving recordings or transcript history to disk.
 
 ### Dictation
 
@@ -22,9 +22,9 @@ Dictate a quick reply or a longer draft without leaving the app you’re working
 
 - **System-wide pasting.** Use the same shortcut in terminals, editors, browsers and chat apps without installing a plugin for each one.
 - **Continuous dictation.** Dictate a whole paragraph without restarting after each sentence. Let phrases appear as you pause, or follow a live preview and paste only the final text.
-- **Recording shortcuts.** Hold a shortcut and release to paste without sending. To send a prompt, double-tap the start/stop shortcut while recording. voicer pastes and presses Enter.
-- **Model choice.** Choose a smaller model to save disk space, or a larger one for better recognition. Run on the CPU or use a compatible GPU with the Vulkan build.
-- **Language detection.** Set Whisper to Auto or use Parakeet to dictate in different supported languages without switching settings between recordings.
+- **Flexible recording.** Hold a shortcut to talk, toggle recording on and off, or stop and send a message in one step.
+- **Model choice.** Choose from six speech recognition models to suit your hardware, storage and language needs.
+- **Automatic language detection.** Dictate in different supported languages without switching settings between recordings.
 
 | Model | Download size | Languages |
 |---|---:|---:|
@@ -39,9 +39,9 @@ Dictate a quick reply or a longer draft without leaving the app you’re working
 
 Spend less time editing out hesitations and fixing the same names.
 
-- **Speech cleanup.** In English and German, voicer removes common fillers and short false starts, turning “I I think” into “I think”. If it removes too much, copy the version before cleanup from **Recent dictations → As spoken**.
+- **Speech cleanup.** In English and German, voicer removes common fillers and false starts, turning “I I think” into “I think”. If it removes too much, you can recover the text from before cleanup.
 - **Spoken corrections.** With cleanup enabled, say “scratch that” to discard the previous sentence and start over without reaching for the keyboard. Text already pasted stays in place.
-- **Personal dictionary.** Turn a correction into a spelling hint for Whisper or an automatic replacement for either engine. For example, replace “Cloud Code” with “Claude Code” in future dictations.
+- **Personal dictionary.** Save spellings and replacements for names and technical terms you use often. For example, automatically replace “Cloud Code” with “Claude Code”.
 
 ### GNOME integration
 
@@ -50,9 +50,9 @@ Monitor recording from the top bar and switch windows without interrupting dicta
 - **Top-bar controls.** Choose a microphone and start recording from the menu. A red icon confirms you’re recording, and a level bar responds to your voice.
 - **Window-aware pasting.** Switch windows to check a reference while speaking. voicer holds new phrases until you return or stop recording, then targets the original window by default.
 - **Automatic media pause.** Keep a podcast out of your recording without losing your place. voicer pauses supported players and resumes them when you stop.
-- **Clipboard restoration.** After pasting, voicer restores previously copied text when possible, so you can still paste it elsewhere. This doesn’t cover images or files.
-- **Recovery.** If a paste goes astray, copy a recent dictation rather than starting over. If transcription fails, retry before recording again.
-- **Configurable shortcuts.** Record, send, correct or paste again without reaching for the menu. Choose your own keys and get a warning if they conflict with GNOME shortcuts.
+- **Clipboard restoration.** After pasting, voicer restores previously copied text when possible, so you can still paste it elsewhere.
+- **Recovery.** Recover recent dictations or retry a failed transcription without having to repeat yourself.
+- **Configurable shortcuts.** Assign your own keys to record, send, correct and paste again without opening a menu.
 - **Usage statistics.** See how much you dictate each day and how much time you may have saved compared with typing.
 
 See the [feature guide](docs/features.md) for details and configuration options.
@@ -89,7 +89,9 @@ For a CPU-only build, run this **instead**:
 
 Run the [installer](setup.sh) as your desktop user. It builds voicer, downloads the default model, installs the GNOME extension and creates a systemd user service. It may request `sudo` to install system packages.
 
-By default it also builds the optional Parakeet backend, which downloads and builds [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp) from GitHub and, in the default Vulkan build (not `--cpu`), Khronos SPIRV-Headers, each at a pinned commit. Add `--skip-parakeet` to build only the Whisper backend and skip those downloads.
+The installer includes both Whisper and Parakeet by default. Add `--skip-parakeet` to install only Whisper and skip the additional downloads.
+
+Parakeet requires [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp) and, for Vulkan builds, Khronos SPIRV-Headers. The installer downloads each required dependency from GitHub at a pinned commit.
 
 **Log out and back in** to activate the GNOME extension.
 
