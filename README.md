@@ -1,10 +1,8 @@
 # voicer
 
-Speak your thoughts into the app you’re using. voicer is a local dictation app for **Linux with GNOME**.
+voicer is a local dictation app for Linux with GNOME. Press a shortcut, speak, and your words appear at the cursor.
 
-Native desktop integration requires **GNOME Shell 51 on Wayland**. On other Linux desktops, voicer copies text to the clipboard for manual pasting.
-
-I built voicer because I find it easier to explain a problem, describe a feature or give feedback to a coding agent by speaking than by typing. I use it mostly with Claude Code and Codex.
+I built voicer because I find it easier to speak than to type. I mostly use it to dictate prompts for my coding agents.
 
 ## Features
 
@@ -22,7 +20,7 @@ Clipboard managers and destination apps may store or sync pasted text. See [priv
 
 Dictate a quick reply or a longer draft without leaving the app you’re working in.
 
-- **System-wide pasting.** The GNOME extension pastes directly into terminals, editors, browsers and chat apps without per-app plugins. On other desktops, voicer copies the text for you to paste.
+- **System-wide pasting.** Use the same shortcut in terminals, editors, browsers and chat apps without installing a plugin for each one.
 - **Continuous dictation.** Dictate a whole paragraph without restarting after each sentence. Let phrases appear as you pause, or follow a live preview and paste only the final text.
 - **Recording shortcuts.** Hold a shortcut and release to paste without sending. To send a prompt, double-tap the start/stop shortcut while recording. voicer pastes and presses Enter.
 - **Model choice.** Save disk space with Whisper Base, which supports the same 100 languages as the larger Whisper models. Run on the CPU or use a compatible GPU with the Vulkan build.
@@ -61,7 +59,7 @@ See the [feature guide](docs/features.md) for details and configuration options.
 
 ## Requirements
 
-- GNOME Shell 51 on Wayland for desktop integration. On [other desktops](docs/features.md#other-desktops), voicer copies the text to your clipboard for manual pasting.
+- GNOME Shell 51 on Wayland.
 - A microphone and a systemd user session.
 - Git and a current stable [Rust toolchain](https://www.rust-lang.org/tools/install) with Cargo.
 - Optional: a GPU with Vulkan support.
