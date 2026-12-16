@@ -2,10 +2,6 @@
 
 ![Voicer — local dictation for Linux with GNOME.](docs/assets/voicer-social-preview.png)
 
-[![CI](https://github.com/hayderschneider/voicer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hayderschneider/voicer/actions/workflows/ci.yml)
-[![Latest release](https://img.shields.io/github/v/release/hayderschneider/voicer)](https://github.com/hayderschneider/voicer/releases/latest)
-[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
-
 voicer is a local dictation app for Linux with GNOME. Press a shortcut, speak, and your words appear at the cursor.
 
 I built voicer because I wasn’t happy with the dictation options available on GNOME. I mostly use it to dictate prompts for my coding agents.
